@@ -1,0 +1,101 @@
+/* 花笺 · 页面切换和菜单。Only decorative strips animate. The host keeps
+   ownership of positioning, focus, hit testing and entry/exit timing. */
+@media (forced-colors:none) and (prefers-reduced-motion:no-preference) {
+ @keyframes sakura53Select {
+  0% {opacity:0;transform:translate3d(-5px,0,0) scaleX(.18)}
+  18% {opacity:var(--sx-peak)}
+  67% {opacity:var(--sx-peak);transform:translate3d(0,0,0) scaleX(.97)}
+  100% {opacity:0;transform:translate3d(7px,0,0) scaleX(1)}
+ }
+ @keyframes sakura53Underline {
+  0% {opacity:0;transform:scaleX(.08)}
+  32% {opacity:var(--sx-peak)}
+  100% {opacity:calc(var(--sx-peak) * .42);transform:scaleX(1)}
+ }
+ @keyframes sakura53Menu {
+  0% {opacity:0;transform:scaleX(.14)}
+  50% {opacity:var(--sx-peak);transform:scaleX(.79)}
+  100% {opacity:var(--sx-edge-rest);transform:scaleX(1)}
+ }
+ @keyframes sakura53List {
+  0% {opacity:0;transform:scaleX(.42)}
+  55% {opacity:var(--sx-peak)}
+  100% {opacity:var(--sx-edge-rest);transform:scaleX(1)}
+ }
+ html:root:not(.dark,[data-theme="dark"],[data-dot-high-contrast]):not([data-document-hidden],[data-reduced-motion=true]) {
+  /* The real conversation row is a relative group or button, sometimes
+     inside a display:contents wrapper. Do not add an overlay to that wrapper. */
+  & :is([data-sidebar-navigation-root],[data-app-shell-leading-sidebar],[data-app-shell-page-sidebar])
+   :is([data-sidebar-cycle-item],[data-sidebar-destination]).relative:is([aria-current=page],[data-sidebar-active-conversation=true] [data-sidebar-cycle-item]):not(
+    [aria-disabled=true],[data-disabled],:disabled,[data-destructive],[data-variant=destructive],[data-color=danger],[data-color=caution],[data-color=warning],
+    [data-sidebar-active-preview=true],[data-drop-target=true],:where(html:not(.dark,[data-theme=dark]) [data-theme=dark]),[hidden],[inert],[aria-hidden=true],
+    [data-reduced-motion=true],:is([data-reduced-motion=true],[data-app-shell-active-page=false],[data-sidebar-thread-drag-overlay],
+    [data-sidebar-drag-cover],[data-chatgpt-project-conversation-drop-target=true],[hidden],[inert],[aria-hidden=true],[data-dot-high-contrast]) *) {
+    &::after{
+     content:"";position:absolute;pointer-events:none;opacity:0;
+     inset-inline-start:8px;bottom:1px;width:min(66%,138px);height:min(9px,20%);
+     transform-origin:left center;
+     background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 10'%3E%3Cpath d='M10 8Q11 1 17 1L16.5 3L19 3.5Q17 8 10 8M21 6Q25 2 29 5L27 6L28 8Q25 9 21 6' fill='%23ee78a9'/%3E%3Cpath d='M2 6Q5 5 5 2Q6 5 9 6Q6 6 5 9Q5 6 2 6' fill='%23fff'/%3E%3C/svg%3E") right center / auto 100% no-repeat,
+      linear-gradient(90deg,transparent,var(--sx-scroll) 46%,#fffbf6 86%,transparent) left bottom 1px / calc(100% - 14px) 1.5px no-repeat;
+     animation:sakura53Select 315ms cubic-bezier(.23,.68,.24,1);
+     animation-play-state:var(--decorative-animation-play-state,running);
+    }
+    &:dir(rtl)::after{transform-origin:right center;scale:-1 1;translate:-100% 0}
+  }
+
+  /* Underline only a mounted title, never a scrolling list of messages.
+     Explicitly placed title controls retain their native positioning. */
+  & :is([data-app-shell-main-titlebar],[data-app-shell-page-header],[data-app-shell-titlebar]) :is(
+     span[data-thread-title],button[data-chat-title-menu]:not(:has([data-thread-title]))),
+  & :is([data-settings-panel],[data-profile-scroll],[data-app-shell-inline-page-header]) > :is(h1,h2):first-child {
+   &:not(.absolute,.fixed,.sticky,.sr-only,:disabled,[aria-disabled=true],[data-disabled],[contenteditable],[aria-hidden=true],[hidden],[data-reduced-motion=true],
+    :is([data-reduced-motion=true],[hidden],[inert],[aria-hidden=true],[data-app-shell-active-page=false],[data-dot-high-contrast],
+        [data-profile-artifact-kind],[data-destructive],[role=alert],[role=alertdialog],[role=menu]) *){
+    position:relative;
+    &::after {
+     content:"";position:absolute;pointer-events:none;inset-inline-start:0;bottom:0;
+     height:2px;width:min(100%,95px);border-radius:2px;transform-origin:left center;
+     background:linear-gradient(90deg,var(--sx-mark),#ec8bb7 52%,transparent);
+     opacity:calc(var(--sx-peak) * .42);
+     animation:sakura53Underline 235ms cubic-bezier(.17,.65,.24,1);
+     animation-play-state:var(--decorative-animation-play-state,running);
+    }
+    &:dir(rtl)::after{transform-origin:right center;background-image:linear-gradient(-90deg,var(--sx-mark),#ec8bb7 52%,transparent)}
+   }
+  }
+
+  /* One rose-gold edge per surface, outside the rows. A native menu may
+     already scale on entry. Never touch the popper wrapper or its transform. */
+  & :is([data-model-picker-view],[data-radix-menu-content][role=menu][data-state=open],
+        [data-side][data-state=open][class*="MenuList-"]:has(> [class*="MenuInner-"]),
+        .unified-search-surface.relative:is([cmdk-root],[data-cmdk-root],[data-desktop-search])):not(
+        [data-stacked],[data-state=closed],[data-disabled],[aria-disabled=true],[aria-hidden=true],[hidden],[inert],[data-reduced-motion=true],
+        :where(html:not(.dark,[data-theme=dark]) [data-theme=dark]),[data-exiting],[data-exiting-active],[data-interrupted],
+        [data-destructive],[data-variant=destructive],[data-color=danger],[data-color=warning],[data-color=caution],
+        [data-radix-menu-content]:has([data-model-picker-view]),
+        :is([role=alertdialog],[role=alert],[data-reduced-motion=true],[data-app-shell-active-page=false],[data-dot-high-contrast],
+            [hidden],[inert],[aria-hidden=true],[data-state=closed],[data-exiting],[data-exiting-active]) *) {
+   &::after {
+    content:"";position:absolute;pointer-events:none;top:0;inset-inline-start:12%;
+    width:76%;height:min(32px,100%);
+    --sx-edge-rest:calc(var(--sx-peak) * .62);
+    background:
+     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 8'%3E%3Cpath fill='%23db639c' d='M16 5Q14 3 15 .5L16 1.2L17 .5Q18 3 16 5M15 5Q10 6 9 2L10 2.2L10 1Q14 1 15 5M17 5Q22 6 23 2L22 2.2L22 1Q18 1 17 5'/%3E%3Cpath fill='%23df9f54' d='M13 5Q16 5 16 2Q16 5 19 5Q16 5 16 8Q16 5 13 5'/%3E%3Ccircle cx='5' cy='4' r='1' fill='%23db80a5'/%3E%3Ccircle cx='27' cy='4' r='1' fill='%23c396bb'/%3E%3C/svg%3E") center top / 32px 8px no-repeat,
+     linear-gradient(90deg,transparent,#db85b4 42%,var(--sx-mark) 82%,transparent) left top 3px / calc(50% - 13px) 1.5px no-repeat,
+     linear-gradient(90deg,transparent,#ac77c3 18%,#e198bc 62%,transparent) right top 3px / calc(50% - 13px) 1.5px no-repeat,
+     radial-gradient(ellipse 49% 100% at 50% 0,#e878ae48,transparent);
+    transform-origin:center;opacity:var(--sx-edge-rest);
+    animation:sakura53Menu 185ms cubic-bezier(.2,.72,.25,1);
+    animation-play-state:var(--decorative-animation-play-state,running);
+   }
+   &:is([data-side=top],[data-side=top] [data-model-picker-view]:not([data-side]))::after{top:auto;bottom:0;scale:1 -1}
+   /* The host scrolls some upward-opening lists on the surface itself.
+      A permanent line at the bottom would scroll through their text. */
+   &[data-radix-menu-content][data-side=top]::after{--sx-edge-rest:0}
+   &[data-side=right]::after{transform-origin:left center}
+   &[data-side=left]::after{transform-origin:right center}
+   &[data-model-picker-view=advanced]::after{animation-name:sakura53List}
+  }
+ }
+}

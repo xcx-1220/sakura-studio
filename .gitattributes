@@ -1,0 +1,4 @@
+# Design.cjs checks the exact bytes of the CSS on Windows as well.
+* text=auto eol=lf
+*.css text eol=lf
+*.cmd text eol=crlf

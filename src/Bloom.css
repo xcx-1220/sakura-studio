@@ -1,0 +1,292 @@
+/* 星樱流光 · Only move decorative layers inside the client's clipped rail. */
+@media (forced-colors:none) and (prefers-reduced-motion:no-preference) {
+ @keyframes sakura53Breeze {
+  from {transform:translate3d(-144px,0,0)}
+  to {transform:translate3d(0,0,0)}
+ }
+ @keyframes sakura53Petals {
+  0% {opacity:0;transform:translate3d(0,-18px,0) rotate(-18deg)}
+  24% {opacity:var(--sx-peak);transform:translate3d(12px,6px,0) rotate(2deg)}
+  68% {opacity:calc(var(--sx-peak) * .82);transform:translate3d(-6px,39px,0) rotate(-12deg)}
+  100% {opacity:0;transform:translate3d(14px,66px,0) rotate(24deg)}
+ }
+ @keyframes sakura52Open {
+  from {opacity:0;transform:scale(.84)}
+  to {opacity:var(--sx-peak);transform:scale(1)}
+ }
+ @keyframes sakura52Bloom {
+  0%,100% {opacity:var(--sx-peak);transform:translate3d(0,0,0)}
+  50% {opacity:var(--sx-rest);transform:translate3d(2.5%,-2px,0)}
+ }
+ @keyframes sakura52Rush {
+  0% {opacity:0;transform:translate3d(-105%,0,0)}
+  14%,48% {opacity:var(--sx-peak)}
+  68%,100% {opacity:0;transform:translate3d(220%,0,0)}
+ }
+ @keyframes sakura52Stars {
+  0%,100% {opacity:var(--sx-peak);transform:translate3d(0,0,0)}
+  52% {opacity:var(--sx-rest);transform:translate3d(-2%,1.5px,0)}
+ }
+ @keyframes sakura52Comet {
+  0% {opacity:0;transform:translate3d(-104%,0,0)}
+  18%,48% {opacity:var(--sx-peak)}
+  73%,100% {opacity:0;transform:translate3d(215%,0,0)}
+ }
+ @keyframes sakura53Orbit {
+  from {transform:translate3d(-160px,0,0)}
+  to {transform:translate3d(0,0,0)}
+ }
+ @keyframes sakura53Join {
+  0% {opacity:0;transform:scale(.38)}
+  34% {opacity:var(--sx-peak)}
+  100% {opacity:0;transform:scale(1.4)}
+ }
+ @keyframes sakura53Halo {
+  0%,100% {opacity:var(--sx-rest);transform:scale(.78)}
+  50% {opacity:var(--sx-peak);transform:scale(1)}
+ }
+ html:root:not(.dark,[data-theme="dark"],[data-dot-high-contrast]):not([data-reduced-motion="true"],[data-document-hidden]) {
+  /* A single fall at the edges of the clipped home view. Do not animate
+     suggestions, feed items, messages, or the background itself. */
+  @media (min-width:760px) and (min-height:480px) {
+   & [data-home-feed-viewport].relative.overflow-hidden:not(
+      [hidden],[inert],[aria-hidden=true],[data-reduced-motion=true],
+      :is([hidden],[inert],[aria-hidden=true],[data-reduced-motion=true]) *) {
+    &::before,&::after{
+     content:"";position:absolute;pointer-events:none;opacity:0;width:54px;height:48px;
+     background:no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 48'%3E%3Cpath fill='%23e073a2' d='M9 15C8 7 15 2 21 5L19 8L22 10C20 14 14 17 9 15'/%3E%3Cpath fill='%23f3a3be' d='M46 43Q36 42 35 36L38 36L39 33Q46 34 46 43'/%3E%3Cpath fill='%23ffe1eb' d='M9 13L16 8L14 11Z'/%3E%3C/svg%3E");
+     animation:sakura53Petals 2.5s ease-in-out;
+     animation-play-state:var(--decorative-animation-play-state,running)
+    }
+    &::before{left:6%;top:8%}
+    &::after{right:6%;top:23%;scale:-1 1;animation-delay:.32s;animation-duration:2.8s}
+   }
+  }
+  /* Only the newly selected control gets a short transition. Keep the
+     text, pointer targets and the client's own slide-in transforms fixed. */
+  & :is([data-app-shell-leading-sidebar],[data-app-shell-page-sidebar],[data-sidebar-navigation-root],
+        [data-settings-nav-scroll-container],[data-dot-entity-sidebar])
+    :is([data-sidebar-destination],[data-sidebar-cycle-item],[data-settings-panel-slug],[data-sidebar-project-mode]):is(
+      [aria-current=page],[aria-current=true],[data-active=true],[aria-selected=true],
+      [data-sidebar-active-conversation=true] [data-sidebar-cycle-item]):not(
+      [data-drop-target=true],[data-destructive],[data-variant=destructive],[data-reduced-motion=true] *,[aria-disabled=true],[data-disabled],:disabled){
+    transition:box-shadow 185ms cubic-bezier(.22,.72,.23,1),background-color 125ms ease-out
+  }
+  & :is([class^="ComposerSurface-"],[class*=" ComposerSurface-"],[data-testid="composer-background"]):focus-within:not(
+      [data-composer-dark],[data-composer-drag-active],[data-composer-drag-active] *,[data-reduced-motion=true] *,[aria-invalid=true]){
+    transition:box-shadow 155ms cubic-bezier(.2,.75,.3,1),border-color 120ms ease-out
+  }
+  & :is([data-home-suggestion-id],[data-library-card],[data-project-row],[data-search-result-key],
+        [data-model-picker-list] [data-model-selected],[data-model-picker-view-toggle] [class*="ViewToggleContent-"]):hover:not(
+      [data-disabled],[aria-disabled=true],:disabled,[data-reduced-motion=true] *,[data-destructive],[data-drop-target=true]){
+    transition:background-color 115ms ease-out,border-color 125ms ease-out,box-shadow 135ms ease-out
+  }
+  & :is([data-search-tabs],[data-app-shell-tab-row],[data-profile-scroll]) [role=tab][aria-selected=true]:not(
+       [data-profile-artifact-kind] *,[data-disabled],[aria-disabled=true],:disabled,[data-reduced-motion=true] *){
+    transition:box-shadow 160ms ease-out,background-color 120ms ease-out
+  }
+  & [data-model-picker-view] [class*="FastModeToggleContent-"][data-fast-mode-enabled=true]:not(
+       [data-disabled] *,[aria-disabled=true] *,[data-reduced-motion=true] *){
+    transition:background-color 135ms ease-out,box-shadow 150ms ease-out
+  }
+  /* The timer already has an animated SVG stroke. Only breathe behind the icon. */
+  &:not(.dark,[data-theme=dark]) :is([data-composer-timer-only],[data-above-composer-fixed-content-portal],[data-above-composer-progress-content])
+   [role="timer"].order-first:not(:is([hidden],[aria-hidden="true"],[data-state="closed"],[data-reduced-motion="true"]) *)
+   > .relative.text-persistent[aria-hidden="true"]::before,
+   &:not(.dark,[data-theme=dark]) [role="timer"].text-sm.leading-5.select-none:is(.pb-2,.flex):has(.relative.text-persistent[aria-hidden="true"]):not(:is([hidden],[aria-hidden="true"],[data-state="closed"],[data-reduced-motion="true"]) *) .relative.text-persistent[aria-hidden="true"]::before {
+   content:"";pointer-events:none;position:absolute;inset:0;border-radius:50%;
+   background:radial-gradient(ellipse,#fa77ae55 12%,#e79ad942 40%,transparent 70%);
+   animation:sakura53Halo 4s ease-in-out infinite;
+   animation-play-state:var(--decorative-animation-play-state,running)
+   }
+  /* Check ancestors of the slider, not the decorative Orbit wrapper (aria-hidden). */
+  & [data-model-picker-power-slider]:not([data-disabled=""],[data-disabled="true"],[aria-disabled="true"],[data-locked="true"],[data-reduced-motion="true"],[hidden],[aria-hidden="true"],[data-state="closed"],[data-model-picker-view="advanced"],
+   :is([hidden],[aria-hidden="true"],[data-state="closed"],[data-reduced-motion="true"],
+   [data-model-picker-view="advanced"],[class*="SliderMotion-"][data-active="false"]) *) {
+   & :is([data-fast-mode],[data-lenses],[data-orbit],[data-css-animations]):not(
+    [hidden],[aria-hidden="true"],[data-disabled=""],[data-disabled="true"],[data-locked="true"],
+    [aria-disabled="true"],[data-reduced-motion="true"],[data-state="closed"]) {
+    /* Classify at the slider once. Descendants keep their native geometry. */
+    --sx-orbit:off;--sx-mode:normal;--sx-max:off;
+    /* The desktop client can paint the moving range in a later sibling.
+       Isolate the pair, not the empty backing track. Its positive-z petals
+       can then sit above the fill and below the native thumb. The track's
+       own overflow still clips them before the separate infinity button. */
+    &:has(> [data-model-picker-power-slider-orbit-field],> [data-variant=orbit][data-single-tick]){
+     isolation:isolate;--sx-track-isolation:auto
+    }
+    /* Count painted ticks only within a rail. A single option or a new
+       markup without a TickRail still gets a gentle breeze. */
+    &:not([data-highlighted=true]){
+     &:has([class*="TickRail-"] > [data-selected=true]:nth-child(2)){
+      --sx-shift:33.333333%;--sx-beat:5.8s;
+     }
+     &:has([class*="TickRail-"] > [data-selected=true]:nth-child(3)){
+      --sx-shift:66.666667%;--sx-beat:4.6s;
+     }
+     &:has([class*="TickRail-"] > [data-selected=true]:nth-child(4)){
+      --sx-shift:100%;--sx-beat:3.9s;
+     }
+     /* A fifth ordinary stop before the highlighted end of a six-stop
+        scale. Shorter scales keep their original pattern and timing. */
+     &:has([class*="TickRail-"] > [data-selected=true]:nth-child(5) + [data-selected=false]){
+      --sx-max:on;--sx-beat:3.45s
+     }
+    }
+    &[data-highlighted=true]{--sx-mode:ultra}
+    &[data-fast-mode=true]{--sx-mode:fast}
+    &[data-fast-mode=true][data-highlighted=true]{--sx-mode:both}
+    &:is([data-orbit="true"],[data-lenses="true"],[data-has-orbit="true"]:not([data-lenses]):has([data-model-picker-power-slider-orbit-field]),[data-css-animations="true"]:has(> [data-joined="true"]),[data-has-orbit="true"]:has(> [data-variant="orbit"] > [data-selected="true"])){--sx-orbit:on}
+   }
+   @container style(--sx-orbit:on) {
+    :is([class^="Fill-"],[class*=" Fill-"],[data-model-picker-power-slider-orbit-field] > [data-unhighlighted],
+        :is([data-joined="true"],[data-model-picker-power-slider-orbit-field]) > [class*="Track-"]:not([data-unhighlighted]) [class*="Field-"]) {
+     &::before,&::after {
+      position:absolute;pointer-events:none;opacity:0;z-index:2;
+      animation-play-state:var(--decorative-animation-play-state,running)!important
+      }
+     background-image:linear-gradient(105deg,var(--sx-rose),#cf71ac 44%,#ab82c9 78%,#d879aa)!important;
+     &::before {
+      content:"";inset:0 -160px 0 0;opacity:var(--sx-peak);
+      background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='24' viewBox='0 0 160 24'%3E%3Cg fill='none'%3E%3Cpath d='M0 12Q40 -2 80 12T160 12' stroke='white' stroke-opacity='.82' stroke-width='1.2'/%3E%3Cpath d='M0 12Q40 26 80 12T160 12' stroke='%23ffe0f2' stroke-opacity='.79'/%3E%3Cpath d='M0 12Q40 22 80 12T160 12' stroke='white' stroke-opacity='.23' stroke-width='3'/%3E%3C/g%3E%3Cg fill='white'%3E%3Cpath d='M40 0Q40.7 4.5 45 5Q40.7 5.5 40 10Q39.3 5.5 35 5Q39.3 4.5 40 0M119 15Q119.6 18.5 123 19Q119.6 19.5 119 23Q118.4 19.5 115 19Q118.4 18.5 119 15'/%3E%3Ccircle cx='17' cy='16.7' r='1.6'/%3E%3Ccircle cx='94' cy='8' r='1.3'/%3E%3Ccircle cx='132' cy='5.5' r='1'/%3E%3Ccircle cx='145' cy='13.5' r='.8'/%3E%3C/g%3E%3Cpath fill='%23fff2f8' d='M65 16C55 17 55 9 59 11C60 8 65 10 65 16M69 17C71 11 77 14 75 16C77 18 72 20 69 17'/%3E%3C/svg%3E") left center / 160px 24px repeat-x;
+      animation:sakura53Orbit 5.6s linear infinite
+      }
+     &::after {
+      content:"";inset:0 4% 0 auto;width:48px;
+      background:radial-gradient(ellipse 1.4px 10px,white,transparent),
+       radial-gradient(ellipse 15px 1.4px,white,transparent),
+       radial-gradient(ellipse closest-side,#fff8fad9,transparent);
+      animation:sakura53Join .8s ease-out
+      }
+    }
+    [data-fast-mode="true"] :is([class^="Fill-"],[class*=" Fill-"],[data-model-picker-power-slider-orbit-field] > [data-unhighlighted],
+        :is([data-joined="true"],[data-model-picker-power-slider-orbit-field]) > [class*="Track-"]:not([data-unhighlighted]) [class*="Field-"]) {
+     background-image:linear-gradient(104deg,var(--sx-rose),#b373bb 39%,#d86c9e 75%,#e791ae)!important;
+     &::before {animation-duration:3.2s}
+     &::after {
+      inset:0 auto 0 0;width:50%;
+      background:radial-gradient(ellipse 4px 3px at 82% 50%,#fff 20%,transparent),
+       radial-gradient(ellipse 32% 40% at 74% 50%,#fff5fcaa,transparent),
+       linear-gradient(90deg,transparent,#fff) left center / 82% 1.5px no-repeat,
+       linear-gradient(90deg,transparent,#ffe9ad) 54% 72% / 33% 1px no-repeat;
+      animation:sakura52Comet 1.6s ease-in-out infinite
+      }
+    }
+   }
+   @container style(--sx-orbit:off) {
+    /* The range can be entirely clipped at the minimum. Paint one strip
+       on the bar, never on the ticks. For a separate infinity button the
+       visual wrapper spans the gap too, but the backing track stops short. */
+    @container style(--sx-mode:normal) or style(--sx-mode:fast) {
+     :is([data-fast-mode],[data-lenses],[data-orbit],[data-css-animations]):not([data-css-animations=true]) >
+      :is([class^="Track-"],[class*=" Track-"],[class^="Fill-"],[class*=" Fill-"]):not([class*="TickRail-"]),
+     [data-css-animations=true] > [class*="Track-"]:has(+ [data-joined=false] ~ [data-variant=orbit][data-single-tick]),
+     [data-css-animations=true]:not(:has(> [class*="Track-"] + [data-joined=false] ~ [data-variant=orbit][data-single-tick]))
+      > [data-joined=false] > [class*="Track-"]{
+      isolation:var(--sx-track-isolation,isolate);
+      /* Keep the selected petals alive when Fast adds its own streak. */
+       &::before {
+        content:"";pointer-events:none;position:absolute;z-index:1;inset:0 -144px 0 0;
+        opacity:var(--sx-peak);
+        /* Four rows share the same petals. Only the strip moves each frame. */
+        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='96' preserveAspectRatio='none' viewBox='0 0 144 96' fill='white'%3E%3Cdefs%3E%3Cg id='l0'%3E%3Cpath d='M16 11Q6 13 6 6L8.5 7L8.7 4Q15 3 16 11M87 17Q88 11 94 11L93.5 13L95 14Q94 18 87 17' stroke='%23d56297' stroke-width='.8'/%3E%3Cpath d='M48 16C48 13 45 12 45 12C48 12 49 8 49 8C49 11 52 12 52 12Q49 12 48 16' fill='%23e581b0'/%3E%3Ccircle cx='73' cy='5' r='1.5'/%3E%3Ccircle cx='121' cy='18.5' r='1.4' fill='%23d75c96'/%3E%3Ccircle cx='32' cy='17' r='1'/%3E%3C/g%3E%3Cg id='l1'%3E%3Cuse href='%23l0'/%3E%3Cpath d='M16 14Q8 21 5 16L7 15L6.5 13Q11 10 16 14M108 9C106 3 113 1 113 4Q116 5 108 9' fill='%23ffdae9' stroke='%23c55d8b' stroke-width='.75'/%3E%3Cpath d='M19 12Q34 5 46 10M99 16Q111 16 130 6' fill='none' stroke='white' stroke-linecap='round' stroke-width='1.25'/%3E%3Ccircle cx='135' cy='6' r='1.6' fill='%23db80ab'/%3E%3Ccircle cx='103' cy='20' r='1'/%3E%3Ccircle cx='54' cy='6' r='1'/%3E%3C/g%3E%3Cg id='l2'%3E%3Cuse href='%23l1'/%3E%3Cg transform='translate(66 14) rotate(14)'%3E%3Cpath d='M0 0Q-4 -4 -1.4 -6L0 -5L1.4 -6Q4 -4 0 0M0 0Q3 -5 6 -3L5 -1.7L6 -.4Q5 2 0 0M0 0Q6 1 5 4L3 4L3 6Q0 5 0 0M0 0Q0 5 -3 6L-3 4L-5 4Q-6 1 0 0M0 0Q-5 2 -6 -.4L-5 -1.7L-6 -3Q-3 -5 0 0' stroke='%23d86b9a' stroke-width='.6'/%3E%3Ccircle r='1.6' fill='%23ffb653'/%3E%3C/g%3E%3Cpath d='M30 18Q33 18 34 13Q35 18 39 18Q35 19 34 23Q33 19 30 18M123 10Q128 9 128 4Q128 9 133 10Q128 10 128 15Q128 10 123 10' fill='%23fff9dd'/%3E%3C/g%3E%3Cg id='l3'%3E%3Cuse href='%23l2'/%3E%3Cpath d='M0 8Q18 8 36 13T72 18Q90 18 108 13T144 8' fill='none' stroke='%23fff7df' stroke-width='1.5' opacity='.85'/%3E%3Cpath d='M0 12Q18 12 36 16T72 20Q90 20 108 16T144 12' fill='none' stroke='%23ffd9ac' stroke-width='.65'/%3E%3Cpath d='M120 17C125 16 126 12 126 11C126 15 130 17 132 17Q127 17 126 23Q125 18 120 17' fill='%23fff'/%3E%3Ccircle cx='27' cy='5' r='1.8' fill='%23ffdfac'/%3E%3Ccircle cx='79' cy='12' r='1.5' fill='%23e292bf'/%3E%3Ccircle cx='94' cy='7' r='1.4'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23l0' y='0'/%3E%3Cuse href='%23l1' y='24'/%3E%3Cuse href='%23l2' y='48'/%3E%3Cuse href='%23l3' y='72'/%3E%3C/svg%3E");
+        background-size:144px 400%;background-position:left var(--sx-shift,0%);background-repeat:repeat-x;
+        animation:sakura53Breeze var(--sx-beat,7.2s) linear infinite;
+        animation-play-state:var(--decorative-animation-play-state,running)!important;
+       }
+      /* Use the same 144px strip and clock for Max. Fast stays independent. */
+      @container style(--sx-max:on) {
+       &::before {
+        background-size:144px 100%;background-position:left center;
+        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='24' preserveAspectRatio='none' viewBox='0 0 144 24' fill='white'%3E%3Cdefs%3E%3Cg id='b'%3E%3Cpath d='M0 0Q-4 -4 -1.5 -7L0 -5.5L1.5 -7Q4 -4 0 0M0 0Q3 -5 6.7 -3.5L5 -1.7L6.6 -.5Q5 2 0 0M0 0Q6 1 5 4.4L3.3 4.1L3.5 6.2Q0 5 0 0M0 0Q0 5 -3.5 6.2L-3.3 4.1L-5 4.4Q-6 1 0 0M0 0Q-5 2 -6.6 -.5L-5 -1.7L-6.7 -3.5Q-3 -5 0 0' stroke='%23d25c97' stroke-width='.6'/%3E%3Ccircle r='1.8' fill='%23ffc763'/%3E%3C/g%3E%3Cpath id='s' d='M-4 0Q0 0 0 -5Q0 0 4 0Q0 0 0 5Q0 0 -4 0'/%3E%3C/defs%3E%3Cpath d='M0 16C25 16 39 4 65 7S113 16 144 16M33 11Q43 12 49 16M85 10Q97 10 103 5' fill='none' stroke='%23fff5db' stroke-width='1.3'/%3E%3Cpath d='M0 20Q39 20 72 12T144 20' fill='none' stroke='%23ffd3ab' stroke-width='.75'/%3E%3Cuse href='%23b' transform='translate(25 13) rotate(-12)'/%3E%3Cuse href='%23b' transform='translate(99 9) rotate(20) scale(.85)'/%3E%3Cuse href='%23s' x='66' y='16' fill='%23fff4cd'/%3E%3Cuse href='%23s' x='128' y='7'/%3E%3Cpath d='M51 17Q42 16 43 11L45 12L46 10Q51 11 51 17M113 20Q114 14 121 15L120 17L121 18Q120 21 113 20M7 10Q0 9 2 4L4 5L5 4Q8 5 7 10' fill='%23ffdae7' stroke='%23cf628b' stroke-width='.6'/%3E%3Ccircle cx='36' cy='5' r='1.5' fill='%23ffe3a9'/%3E%3Ccircle cx='79' cy='5' r='1.3'/%3E%3Ccircle cx='88' cy='19' r='1.4'/%3E%3Ccircle cx='139' cy='10' r='1.2' fill='%23db80ab'/%3E%3C/svg%3E")
+       }
+      }
+      @container style(--sx-mode:fast) {
+       &::after {
+        position:absolute;pointer-events:none;opacity:0;z-index:1;
+        animation-play-state:var(--decorative-animation-play-state,running)!important;
+        content:"";inset:0 auto 0 0;width:46%;
+        background:
+         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='24' viewBox='0 0 104 24' fill='white'%3E%3Cpath d='M8 14L48 14L43 20L81 6' stroke='%23fff2e6' stroke-width='1' fill='none'/%3E%3Cpath d='M52 11L62 3L58 10H64L52 21L56 13Z' fill='white' stroke='%23e071a2' stroke-width='.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat,
+         linear-gradient(110deg,transparent 22%,#ee84b063 43%,#fff8fc 52%,#f895be8a 55%,transparent 74%),
+         linear-gradient(90deg,transparent,#fff9fb) left 28% / 47% 1px no-repeat,
+         linear-gradient(90deg,transparent,#fff) left 70% / 59% 2px no-repeat,
+         linear-gradient(90deg,transparent,#e35794) 64% 48% / 28% 1px no-repeat;
+        animation:sakura52Rush 1.8s cubic-bezier(.25,.14,.56,.94) infinite;
+       }
+      }
+     }
+    }
+    [data-highlighted="true"] :is([class^="Range-"],[class*=" Range-"],[class^="Fill-"],[class*=" Fill-"]) {
+     background-image:linear-gradient(102deg,var(--sx-rose),#dc78a6 52%,#ba83bf 84%,#ec9cbe)!important;
+    }
+    [data-highlighted="true"][data-fast-mode="true"] :is([class^="Range-"],[class*=" Range-"],[class^="Fill-"],[class*=" Fill-"]) {
+     background-image:linear-gradient(105deg,var(--sx-rose),#b168a5 38%,#cb89c2 68%,#d75b91)!important;
+    }
+
+    :is([data-fast-mode],[data-lenses],[data-orbit],[data-css-animations]):not([data-css-animations=true]) > :is([class^="Track-"],[class*=" Track-"],[class^="Fill-"],[class*=" Fill-"]),
+     [data-css-animations=true] > [data-joined="false"] > [class*="Track-"] [class*="Field-"]{
+     @container style(--sx-mode:ultra) or style(--sx-mode:both) {
+      &::before,&::after {
+       position:absolute;pointer-events:none;opacity:0;z-index:2;
+       animation-play-state:var(--decorative-animation-play-state,running)!important
+      }
+     }
+     @container style(--sx-mode:ultra) {
+      &::before {
+       content:"";inset:0 -3%;transform-origin:88% 50%;
+       background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='24' viewBox='0 0 180 24' fill='white'%3E%3Cdefs%3E%3Cpath id='p' d='M0 -1Q-5 -4 -2 -8.4L0 -7L2 -8.4Q5 -4 0 -1'/%3E%3Cg id='b'%3E%3Cuse href='%23p' transform='rotate(0)' fill='white'/%3E%3Cuse href='%23p' transform='rotate(72)' fill='%23fff4d9'/%3E%3Cuse href='%23p' transform='rotate(144)' fill='%23ffdeed'/%3E%3Cuse href='%23p' transform='rotate(216)' fill='white'/%3E%3Cuse href='%23p' transform='rotate(288)' fill='%23fff5d8'/%3E%3Ccircle r='2.2' fill='%23ffc977'/%3E%3Ccircle r='1'/%3E%3C/g%3E%3Cpath id='s' d='M0 -5Q.6 -.6 4 0Q.5 .4 0 5Q-.5 .4 -4 0Q-.6 -.6 0 -5'/%3E%3C/defs%3E%3Cpath d='M0 16Q20 16 48 10Q68 5 90 12Q112 19 132 12Q158 4 180 16' fill='none' stroke='%23fff1d8' stroke-width='.85' opacity='.65'/%3E%3Cpath d='M0 18Q20 18 48 11T90 9M110 18Q135 19 155 10' fill='none' stroke='%23fff' opacity='.5'/%3E%3Cuse href='%23b' transform='translate(35 12) rotate(16)'/%3E%3Cuse href='%23b' transform='translate(117 15) scale(.68)'/%3E%3Cuse href='%23p' transform='translate(69 17) rotate(-56) scale(.95)'/%3E%3Cuse href='%23p' transform='translate(72 18) rotate(42) scale(.68)' fill='%23ffecd9'/%3E%3Cuse href='%23p' transform='translate(148 10) rotate(53) scale(.9)' fill='%23fff3ef'/%3E%3Cuse href='%23s' x='12' y='7'/%3E%3Cuse href='%23s' x='91' y='13'/%3E%3Cuse href='%23s' x='163' y='15'/%3E%3Ccircle cx='50' cy='17.4' r='1.6'/%3E%3Ccircle cx='77' cy='4.5' r='1.5'/%3E%3Ccircle cx='132' cy='6' r='1.5'/%3E%3Ccircle cx='169' cy='5' r='1'/%3E%3C/svg%3E") center / 180px 24px repeat-x,
+        radial-gradient(ellipse 26% 140% at 90% 50%,#fff5fabb,transparent),
+        linear-gradient(115deg,transparent 18%,#ffe7f190 40%,transparent 56%);
+       animation:sakura52Open .35s ease-out,sakura52Bloom 3.6s .35s ease-in-out infinite;
+      }
+     }
+     @container style(--sx-mode:both) {
+      &::before {
+       content:"";inset:0 -3%;
+       background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='24' viewBox='0 0 144 24' fill='white'%3E%3Cdefs%3E%3Cpath id='p' d='M0 -1Q-5 -4 -2 -8.4L0 -7L2 -8.4Q5 -4 0 -1'/%3E%3Cg id='b'%3E%3Cuse href='%23p' transform='rotate(0)' fill='white'/%3E%3Cuse href='%23p' transform='rotate(72)' fill='%23fff4d9'/%3E%3Cuse href='%23p' transform='rotate(144)' fill='%23ffdeed'/%3E%3Cuse href='%23p' transform='rotate(216)' fill='white'/%3E%3Cuse href='%23p' transform='rotate(288)' fill='%23fff5d8'/%3E%3Ccircle r='2.2' fill='%23ffc977'/%3E%3Ccircle r='1'/%3E%3C/g%3E%3Cpath id='s' d='M0 -5Q.6 -.6 4 0Q.5 .4 0 5Q-.5 .4 -4 0Q-.6 -.6 0 -5'/%3E%3C/defs%3E%3Cuse href='%23b' transform='translate(26 14) rotate(-11) scale(.76)'/%3E%3Cuse href='%23s' x='51' y='6'/%3E%3Cuse href='%23s' x='78' y='17'/%3E%3Cuse href='%23s' x='109' y='8'/%3E%3Cpath fill='none' d='M0 7L26 14L51 6L78 17L109 8L131 14L144 7' stroke='%23fff7df' stroke-width='.7' opacity='.55'/%3E%3Ccircle cx='131' cy='14' r='1.6'/%3E%3Ccircle cx='61' cy='19' r='1.4'/%3E%3Ccircle cx='14' cy='5' r='.9'/%3E%3C/svg%3E") center / 144px 24px repeat-x,
+        radial-gradient(ellipse 28% 95% at 72% 47%,#ffe1fa91,transparent);
+       animation:sakura52Open .35s ease-out,sakura52Stars 3.6s .35s ease-in-out infinite;
+      }
+      &::after {
+       content:"";inset:0 auto 0 0;width:50%;
+       background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='108' height='24' viewBox='0 0 108 24' fill='white'%3E%3Cpath d='M5 19Q42 20 81 10M6 15Q46 19 81 10M25 6Q40 12 84 10' stroke='%23ffedcf' stroke-width='1.2' fill='none'/%3E%3Cpath d='M80 11Q86 10 86 4Q87 10 92 10Q87 11 86 17Q85 11 80 11' fill='white'/%3E%3Ccircle cx='55' cy='7' r='1.2'/%3E%3Ccircle cx='32' cy='12' r='1.4'/%3E%3C/svg%3E") left center / 100% 100% no-repeat,
+        radial-gradient(ellipse 4px 3px at 79% 48%,white,transparent),
+        radial-gradient(ellipse 43% 16% at 47% 48%,#fff6ffda,transparent),
+        linear-gradient(115deg,transparent 20%,#ffd3ee99 68%,transparent 86%);
+       animation:sakura52Comet 2.4s ease-in-out infinite;
+      }
+     }
+    }
+   }
+  }
+ }
+}
+
+/* Layered important rules take precedence over the unlayered animation
+ shorthand. Pause just the painted pseudo-elements, without inherited state. */
+@layer sakuraDrag {
+ @media (forced-colors:none) and (prefers-reduced-motion:no-preference) {
+  html:root:not(.dark,[data-theme="dark"],[data-dot-high-contrast]) [data-model-picker-power-slider]
+   :is([data-dragging=true],[data-pointer-down=true])
+   :is([class^="Track-"],[class*=" Track-"],[class^="Fill-"],[class*=" Fill-"],[class*="Field-"],[data-unhighlighted]){
+   &::before,&::after{animation-play-state:paused!important}
+  }
+ }
+}
+
+/* One shared pseudo-element. If motion is suppressed, retain the selected
+ rail artwork. Unlayered animation rules take precedence when enabled. */
+@layer sakuraOrbitStill {
+ @media (forced-colors:none) {
+  html:root:not(.dark,[data-theme="dark"],[data-dot-high-contrast]) [data-model-picker-power-slider]
+   :not([data-locked=true],[data-disabled],[aria-disabled=true]):is([data-lenses="true"],[data-has-orbit="true"]:has(> [data-variant="orbit"] [data-selected="true"]))
+   :is([data-model-picker-power-slider-orbit-field] > :is([data-unhighlighted],[class*="Fill-"]),
+       [data-model-picker-power-slider-orbit-field] > [class*="Track-"]:not([data-unhighlighted]) [class*="Field-"])::before {
+   content:"";position:absolute;pointer-events:none;inset:0;z-index:2;opacity:var(--sx-peak);
+   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='24' viewBox='0 0 160 24'%3E%3Cg fill='none'%3E%3Cpath d='M0 12Q40 -2 80 12T160 12' stroke='white' stroke-opacity='.82' stroke-width='1.2'/%3E%3Cpath d='M0 12Q40 26 80 12T160 12' stroke='%23ffe0f2' stroke-opacity='.79'/%3E%3Cpath d='M0 12Q40 22 80 12T160 12' stroke='white' stroke-opacity='.23' stroke-width='3'/%3E%3C/g%3E%3Cg fill='white'%3E%3Cpath d='M40 0Q40.7 4.5 45 5Q40.7 5.5 40 10Q39.3 5.5 35 5Q39.3 4.5 40 0M119 15Q119.6 18.5 123 19Q119.6 19.5 119 23Q118.4 19.5 115 19Q118.4 18.5 119 15'/%3E%3Ccircle cx='17' cy='16.7' r='1.6'/%3E%3Ccircle cx='94' cy='8' r='1.3'/%3E%3Ccircle cx='132' cy='5.5' r='1'/%3E%3Ccircle cx='145' cy='13.5' r='.8'/%3E%3C/g%3E%3Cpath fill='%23fff2f8' d='M65 16C55 17 55 9 59 11C60 8 65 10 65 16M69 17C71 11 77 14 75 16C77 18 72 20 69 17'/%3E%3C/svg%3E") left center / 160px 24px repeat-x;
+  }
+ }
+}

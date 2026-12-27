@@ -1,0 +1,174 @@
+/* Windows desktop. The shell check in Design.cjs covers all of these rules.
+   Keep the client's hit targets, layout, native progress and status colours. */
+@media (forced-colors:none) {
+ html:root:not(.dark,[data-theme="dark"],[data-dot-high-contrast]) {
+  & > body {
+   --sx-scroll-ink:color-mix(in srgb,var(--sx-mark) 62%,var(--sx-paper));
+   --sx-desk-mist:color-mix(in srgb,var(--sx-paper) 48%,transparent);
+   --sx-desk-panel:color-mix(in srgb,var(--sx-paper) 78%,transparent);
+  }
+  /* High contrast inside the app stays legible. Windows forced colours are
+     handled by the media query, independently of this preference. */
+  &[data-contrast=high] > body {
+   --sx-scroll-ink:color-mix(in srgb,var(--sx-mark) 82%,var(--sx-paper));
+   --sx-desk-mist:color-mix(in srgb,var(--sx-paper) 62%,transparent);
+   --sx-desk-panel:color-mix(in srgb,var(--sx-paper) 90%,transparent);
+  }
+  @media (prefers-reduced-transparency:reduce) {
+   & > body, &[data-contrast=high] > body {
+    --sx-desk-mist:var(--sx-paper);--sx-desk-panel:var(--sx-paper)
+   }
+  }
+  /* Override the native CanvasText/Canvas pair on the scroll owner. Keep the
+     color stable on pointer entry, press and focus. scrollbar-color inherits,
+     so changing it on the feed restyles the entire conversation. */
+  & :is([data-sidebar-navigation-root],#app-shell-sidebar,[data-app-shell-leading-sidebar],
+        [data-app-shell-page-sidebar],[data-app-shell-main-pane],.thread-scroll-container,
+        [data-summary-panel-variant],[data-turn-transcript],[data-settings-panel],
+        [data-profile-scroll=true],[data-settings-nav-scroll-container],[data-model-picker-list],
+        [data-radix-menu-content],[data-search-panel],[data-library-column],.messaging-root:not([data-floating])) {
+   &:not(.scrollbar-none,.scrollbar-hide,[data-scroll-locked]),
+   & :is(.overflow-auto,.overflow-x-auto,.overflow-y-auto,.overflow-x-scroll,.overflow-y-scroll,.overflow-scroll,
+         .messages-scroll,.scrollbar-on-hover,[data-code-block-source],pre):not(.scrollbar-none,.scrollbar-hide,
+         [data-scroll-locked],.monaco-editor *,.xterm *,[data-codex-terminal] *,[data-diff] *,
+         [role=alertdialog] *,[data-dot-high-contrast] *,[data-theme=dark]:not(html) *) {
+     scrollbar-color:var(--sx-scroll-ink) transparent!important;
+     scrollbar-width:thin!important;
+   }
+  }
+
+  /* Keep the title readable without an opaque stripe below it. */
+  & [data-app-shell-main-pane] [data-app-shell-fade][aria-hidden=true]{
+    background-image:var(--hs-dot-fade,linear-gradient(to bottom,var(--sx-desk-mist),transparent 90%))!important
+  }
+  & [data-app-shell-main-titlebar=true]:not([aria-hidden=true]) [data-thread-title]{
+    color:var(--sx-ink);font-weight:600
+  }
+  & :is([data-sidebar-navigation-root],[data-app-shell-leading-sidebar]) :is(
+       [data-sidebar-sticky-heading],[data-sidebar-list-empty],[data-sidebar-section-status]){
+    color:var(--sx-sub)
+  }
+  & [data-sidebar-navigation-root] [data-sidebar-cycle-item][aria-current=page]:not(
+     [data-disabled],:disabled,[aria-disabled=true],[data-destructive],[data-sidebar-drag-cover] *) {
+    --color-text:var(--sx-ink)
+  }
+
+  /* The updated reasoning control may be mounted outside the old composer
+     model-picker wrapper. Native labels cross-fade inside an overflow mask. */
+  & :is([data-composer-navigation-target=reasoning],[data-selected-reasoning-effort]):not(
+     :disabled,[aria-disabled=true],[data-power-disabled=true],[data-locked=true],
+     [data-disabled]:not([data-disabled=false]),[data-locked=true] *,[aria-disabled=true] *) {
+    & :is([data-reasoning-effort],[class*="ModelPickerTriggerEffortLabel-"],[class*="FittedEffortLabel-"],
+          [class*="ModelPickerTriggerEffortText-"]):not([class*="LockedEffort-"],[class*="LockedEffort-"] *,
+          [data-power-disabled=true],[data-power-disabled=true] *,[data-locked=true],[data-disabled=true],[aria-disabled=true]){
+      color:var(--sx-mark)!important
+    }
+    & :is([class*="ModelPickerTriggerModelLabel-"],[class*="ModelPickerTriggerModelText-"]){
+      color:var(--sx-ink)!important
+    }
+    /* Tint the existing button, leaving both measured labels and hit areas alone. */
+    &:is(button,[role=button]):not([data-destructive],[data-color=danger],[data-color=warning],
+          [data-composer-drag-active] *,[data-composer-dark] *,[data-dot-high-contrast] *){
+      border-radius:999px;box-shadow:var(--sx-seam);
+      background-color:var(--sx-hover);background-image:var(--sx-sheen)
+    }
+    &:is([aria-expanded=true],[data-state=open],:hover){background-color:var(--sx-picked)!important}
+    &:focus-visible{outline:2px solid var(--sx-mark);outline-offset:1px}
+  }
+
+  /* Summary pane and its Open tiles. Never paint above thumbnails, file
+     previews, badges, application icons or native window controls. */
+  & [data-summary-panel-variant]:not([data-variant=destructive],[role=alertdialog] *,[hidden],[inert]){
+    background-color:var(--sx-desk-mist)!important;
+    border-color:var(--sx-line);--color-border-subtle:var(--sx-line);
+    & [data-slot=thread-summary-panel-item-meta]{color:var(--sx-sub)}
+    & :is([data-summary-row=file],[data-slot=thread-summary-panel-item-button],
+           [data-slot=thread-summary-panel-item-link]):not(
+           [data-summary-row=image],[aria-disabled=true],[data-disabled],:disabled,[data-destructive],
+           [data-color=danger],[data-color=warning],[data-color=caution],[data-summary-row=image] *) {
+      &:is(:hover,:focus-visible){background-color:var(--sx-desk-panel)!important}
+      &[aria-current=true]{background-color:var(--sx-picked)!important;box-shadow:var(--sx-edge)}
+      &:focus-visible{outline:2px solid var(--sx-mark);outline-offset:-2px}
+    }
+  }
+  & :is([data-summary-panel-variant],[data-thread-summary-card-host=true],[data-pip-obstacle=thread-summary-panel])
+    .grid.grid-cols-2 button.rounded-2xl:not(:disabled,[aria-disabled=true],[data-disabled],[data-destructive],[data-color=danger],[data-color=warning]){
+    & > .rounded-2xl.bg-secondary-soft{
+      background-color:var(--sx-desk-panel)!important;
+      background-image:var(--sx-ornament,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cg fill='%23d7759b' opacity='.45'%3E%3Cpath id='p' d='M23 14Q16 6 21 2L23 4L25 2Q30 6 23 14'/%3E%3Cuse href='%23p' transform='rotate(72 23 14)'/%3E%3Cuse href='%23p' transform='rotate(144 23 14)'/%3E%3Cuse href='%23p' transform='rotate(216 23 14)'/%3E%3Cuse href='%23p' transform='rotate(288 23 14)'/%3E%3Cpath d='M4 27Q4 21 11 21L10 23L12 24Q9 28 4 27'/%3E%3C/g%3E%3Ccircle cx='23' cy='14' r='2' fill='%23e4ac78'/%3E%3C/svg%3E")),var(--sx-sheen);
+      background-size:32px 26px,100% 100%;background-position:right 8px top 9px,center;
+      background-repeat:no-repeat;
+      &:dir(rtl){background-position:left 8px top 9px,center}
+      box-shadow:var(--sx-seam);color:var(--sx-mark);
+      & [data-tooltip-enablement-target]{color:var(--sx-ink)}
+    }
+    &:is(:hover,:focus-visible) > .rounded-2xl.bg-secondary-soft{
+      background-color:var(--sx-picked)!important;box-shadow:inset 0 0 0 1px var(--sx-scroll)
+    }
+    &:focus-visible{outline:2px solid var(--sx-mark);outline-offset:1px}
+  }
+
+  @container style(--sx-content:on) {
+   /* The history stack uses measured row heights. Extend the paper with
+      paint only, without margins, borders, transformed text or extra blur. */
+   & [data-turn-transcript] {
+    & [data-turn-disclosure-button]:not([aria-disabled=true],:disabled,[data-destructive]){
+      color:var(--sx-sub);
+      &:is(:hover,:focus-visible,[aria-expanded=true]){color:var(--sx-mark)}
+    }
+    & [data-history-section][data-open=true]:not([hidden],[inert],[data-closing])
+       > [data-transcript-key]:is([class*="commandRow-"],[class*="activityRow-"]):not(
+          [data-local-conversation-final-assistant=true],[data-user-message-bubble],[role=alert],[data-destructive]){
+      --color-text-tertiary:var(--sx-sub);--color-text-secondary:var(--sx-sub);
+    }
+    & [class~="group/activity-header"]:not([role=alert] *,[data-destructive] *,[aria-disabled=true]){
+      color:var(--sx-sub);border-radius:7px;
+      &:has(> [data-activity-disclosure][aria-expanded=true]){
+        color:var(--sx-mark);background-color:var(--sx-command-open,var(--sx-desk-panel));
+        box-shadow:0 0 0 3px var(--sx-command-open,var(--sx-desk-panel))
+      }
+      &:is(:hover,:focus-within){background-color:var(--sx-picked);box-shadow:0 0 0 3px var(--sx-picked)}
+    }
+    & :is([class^="indented-"],[class*=" indented-"])[class*="steps-"]::before{
+      border-inline-start-color:var(--sx-scroll)
+    }
+    /* Some transcripts render history directly without the virtual window. */
+    & > [data-history-section][data-open=true]:not([hidden],[inert],[data-closing=true],[role=alert],[data-destructive]):has(
+        > [data-transcript-key]:is([class*="commandRow-"],[class*="activityRow-"])),
+    & :is([data-turn-activity-window][data-open=true]:not([data-turn-activity-spacer]),
+           [data-live-response-surface]:not([data-turn-activity-window] *)):not([hidden],[inert],[role=alert],[data-destructive]){
+      background-color:var(--sx-card);border-radius:12px;
+      box-shadow:0 0 0 5px var(--sx-card)
+    }
+    /* Standalone progress notes may appear between command groups. Keep
+       line lengths and the measured height intact, even during streaming. */
+    & [data-transcript-key]:not([data-local-conversation-final-assistant=true],[data-turn-response=label])
+       [data-markdown-text-style=assistant-message]:not(:empty,[data-user-message-bubble] *,
+        [data-turn-activity-window] *,[data-live-response-surface] *,[data-local-conversation-final-assistant=true] *,
+        [data-message-author-role] *,[data-code-block] *,[data-diff] *,[role=alert] *,[role=alertdialog] *){
+      background-color:var(--hs14-reply);color:var(--sx-ink);border-radius:8px;
+      box-shadow:0 0 0 5px var(--hs14-reply)
+    }
+    /* Latest shell panel uses group/output instead of data-code-block. */
+    & .group.flex-col.overflow-hidden.border-strong:has([class~="group/output"]):not(
+      [data-code-block],[data-diff],[role=alert],[role=alertdialog],[data-destructive],[data-color=danger],
+      [data-color=warning],[role=alert] *,[role=alertdialog] *,[data-diff] *,[data-code-block] *,
+      :has([role=alert],[data-color=danger],[data-color=warning],[data-diff],[data-codex-terminal])){
+      border-color:var(--sx-line)!important;border-radius:13px!important;
+      /* Only the narrow header needs the sheen. Keep long command output flat. */
+      background-color:var(--sx-card)!important;
+      color:var(--sx-ink);--color-text-tertiary:var(--sx-sub);
+      & > .overflow-clip > .text-codex-description.select-none{
+        background-color:var(--sx-command-title,var(--sx-picked));background-image:var(--sx-command-sheen,var(--sx-sheen));
+        color:var(--sx-mark)!important;font-weight:600;box-shadow:inset 0 -1px var(--sx-line);
+        background-position:center;background-repeat:no-repeat
+      }
+      & [class~="group/command"] .font-code.text-codex-description{color:var(--sx-sub)}
+      & [class~="group/output"] .font-code{color:var(--sx-ink)}
+      & [class~="group/output"] .text-codex-description{color:var(--sx-ink)}
+      & > .text-tertiary:last-child{color:var(--sx-sub)!important;box-shadow:inset 0 1px var(--sx-line)}
+    }
+   }
+  }
+ }
+}

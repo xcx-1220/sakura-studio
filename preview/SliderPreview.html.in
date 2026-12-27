@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>花间画室 · 星樱流光离线预览</title>
+<style>
+*{box-sizing:border-box}body{--level:.55;color:#57384a;background:radial-gradient(ellipse at 100% 12%,#f1e9fc,transparent 53%),linear-gradient(135deg,#ffedf4,#fff9f6);font:15px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif;margin:0;min-height:100vh;padding:32px 16px}
+main{max-width:660px;margin:auto}header,.line,nav,.sample,[role=timer],.brand{display:flex;align-items:center}header,.line,.sample{justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{gap:11px}h1,h2,p{margin:0}h1{letter-spacing:.06em;font-size:24px;line-height:1.28}header small{font-size:12px;color:#925e7b}nav{background:#fff9fbc9;border:1px solid white;border-radius:24px;padding:4px;gap:2px}
+button{font:inherit;font-size:14px;padding:6px 14px;border:0;cursor:pointer;border-radius:20px;background:transparent;color:#7e4763}
+button:hover{background:#f8dcea}button[aria-pressed=true]{background:#b73570;color:white}button:focus-visible{outline:2px solid #733453;outline-offset:1px}
+section{background:#ffffffdc;border:1px solid white;box-shadow:0 12px 35px #83304d0a;border-radius:24px;padding:18px 26px 12px;margin-top:20px}
+h2{font-size:17px;letter-spacing:.03em;color:#973b67}small{display:block;color:#886979;font-size:13px}.sample{margin:0;padding:16px 0}.sample+.sample{border-top:1px solid #f8e6ee}.line{margin-bottom:6px}
+[data-model-picker-power-slider]{width:60%;max-width:354px;padding:0 3px 0 0}
+.rail{position:relative;height:28px;display:flex;align-items:center}
+.Track-test,.Fill-test{width:100%;height:24px;overflow:hidden;position:relative;border-radius:12px}
+.Range-test{position:absolute;inset:0;transform:translateX(-14px)}
+.Orbit-test{width:100%;pointer-events:none}.Fill-test{clip-path:inset(0 14px 0 0 round 12px 0 0 12px)}
+.Thumb-test{border-radius:50%;display:grid;place-items:center;border:1px solid #dfaec5;position:absolute;right:0;height:28px;width:28px;color:#a33f77;z-index:3}
+.Thumb-test svg{width:18px}
+.border{border-radius:26px;border:1px solid #f3dce7;padding:6px 13px}
+[role=timer]{gap:8px;font-size:14px;line-height:20px}.tabular-nums{font-variant-numeric:tabular-nums}
+.relative{position:relative;width:17px;height:17px}.relative svg{position:absolute;inset:0;width:100%;height:100%}
+@media(prefers-reduced-motion:no-preference){.trace-demo{stroke-dasharray:22 78;animation:trace 2s linear infinite}.outline-demo{opacity:.48}}
+@keyframes trace{to{stroke-dashoffset:-100px}}
+footer{text-align:center;margin:18px auto 0;color:#865e74;font-size:13px}#replay{color:#ac326a;font-size:13px}
+@media(max-width:540px){body{padding:20px 12px}header{flex-direction:column;gap:12px}section{padding:14px 17px}.sample{gap:8px}[data-model-picker-power-slider]{width:100%;max-width:none}.sample small{display:inline;margin-left:12px}}
+</style>
+<!-- styles -->
+<main data-app-shell-workspace><header><div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path fill="#db6799" transform="rotate(0 18 18)" d="M18 18Q7 8 15 2L18 5L21 2Q29 8 18 18"/><path fill="#db6799" transform="rotate(72 18 18)" d="M18 18Q7 8 15 2L18 5L21 2Q29 8 18 18"/><path fill="#db6799" transform="rotate(144 18 18)" d="M18 18Q7 8 15 2L18 5L21 2Q29 8 18 18"/><path fill="#db6799" transform="rotate(216 18 18)" d="M18 18Q7 8 15 2L18 5L21 2Q29 8 18 18"/><path fill="#db6799" transform="rotate(288 18 18)" d="M18 18Q7 8 15 2L18 5L21 2Q29 8 18 18"/><circle cx="18" cy="18" r="3.4" fill="#ffeda8"/></svg><div><h1>星樱流光</h1><small>花间画室 5.3　·　离线预览</small></div></div>
+<nav aria-label="特效强度"><button aria-pressed="false">关闭</button><button aria-pressed="true">轻柔</button><button aria-pressed="false">标准</button><button aria-pressed="false">华丽</button></nav></header><!-- steps -->
+<section><div class="line"><h2>持续模式</h2><div data-composer-timer-only><div class="rounded-3xl border"><div class="order-first" role="timer"><span class="relative text-persistent" aria-hidden="true"><svg class="outline-demo" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" pathLength="100" d="M12 8C4 -4 1 4 1 8S5 20 12 8S23 5 23 8S19 20 12 8Z"/></svg><svg class="trace-demo" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" pathLength="100" d="M12 8C4 -4 1 4 1 8S5 20 12 8S23 5 23 8S19 20 12 8Z"/></svg></span>Working <span class="tabular-nums">2 分 24 秒</span></div></div></div></div>
+<div class="sample"><div><b>持续</b><small>双环与花瓣缓缓流动</small></div><div data-model-picker-power-slider><div class="rail" data-orbit="true" data-highlighted="false" data-fast-mode="false"><div class="Orbit-test" aria-hidden="true"><div class="Fill-test"></div></div><div class="Thumb-test"><svg class="infinity" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" pathLength="100" d="M12 8C4 -4 1 4 1 8S5 20 12 8S23 5 23 8S19 20 12 8Z"/></svg></div></div></div></div>
+<div class="sample"><div><b>持续 + Fast</b><small>双环加速，星光掠过</small></div><div data-model-picker-power-slider><div class="rail" data-orbit="true" data-highlighted="false" data-fast-mode="true"><div class="Orbit-test" aria-hidden="true"><div class="Fill-test"></div></div><div class="Thumb-test"><svg class="infinity" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" pathLength="100" d="M12 8C4 -4 1 4 1 8S5 20 12 8S23 5 23 8S19 20 12 8Z"/></svg></div></div></div></div>
+</section><section><div class="line"><h2>更多滑杆动效</h2><button id="replay">↻　重播入场</button></div>
+<div class="sample"><div><b>Ultra</b><small>樱花呼吸</small></div><div data-model-picker-power-slider><div class="rail" data-orbit="false" data-highlighted="true" data-fast-mode="false"><div class="Track-test"><div class="Range-test"></div></div><div class="Thumb-test"></div></div></div></div>
+<div class="sample"><div><b>Fast</b><small>粉白流光</small></div><div data-model-picker-power-slider><div class="rail" data-orbit="false" data-highlighted="false" data-fast-mode="true"><div class="Track-test"><div class="Range-test"></div></div><div class="Thumb-test"></div></div></div></div>
+<div class="sample"><div><b>Ultra + Fast</b><small>星点与彗尾</small></div><div data-model-picker-power-slider><div class="rail" data-orbit="false" data-highlighted="true" data-fast-mode="true"><div class="Track-test"><div class="Range-test"></div></div><div class="Thumb-test"></div></div></div></div></section>
+<footer>仅供对比动画，计时为示例。切换强度不会改变客户端设置。</footer></main>
+<script>
+const buttons=[...document.querySelectorAll('nav button')]
+function choose(i){
+ document.getElementById('on').media=i?'all':'not all'
+ document.getElementById('off').media=i?'not all':'all'
+ document.body.style.setProperty('--level',[0,.55,.76,.98][i])
+ document.getElementById('replay').disabled=i===0
+ buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)))
+}
+buttons.forEach((b,i)=>b.onclick=()=>choose(i))
+document.getElementById('replay').onclick=()=>{
+ const sheet=document.getElementById('on')
+ sheet.media='not all'
+ document.getAnimations()
+ sheet.media='all'
+ for(const a of document.getAnimations())a.currentTime=0
+}
+</script></html>

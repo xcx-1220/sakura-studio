@@ -1,0 +1,167 @@
+/* 组件标记来自本机界面资源。没有全页模糊、轮询、布局动画或额外元素。 */
+@media (forced-colors:none) {
+ html:root:not(.dark,[data-theme="dark"],[data-dot-high-contrast]) {
+  /* Menu frames keep their native placement, corners, shadows and row heights.
+     Opaque paper needs no additional backdrop blur. Never recolor an action's text. */
+  & [data-radix-menu-content][role=menu]:not(
+     :where(html:not(.dark,[data-theme=dark]) [data-theme=dark]),[data-variant=destructive],[data-destructive],[data-stacked],
+     [data-color=danger],[data-color=warning],[data-color=caution],
+     [role=alertdialog] *,[role=alert] *,[data-dot-high-contrast] *,:has([data-model-picker-view])){
+    --menu-background-color:var(--sx-paper);--menu-backdrop-filter:none;
+    background-color:var(--sx-paper)!important;background-image:var(--sx-wash);
+    scrollbar-width:thin;scrollbar-color:var(--sx-scroll) transparent;
+    & :is([data-menu-section-label],[role=separator]):not([data-disabled],[aria-disabled=true]){
+      border-color:var(--sx-line)
+    }
+    & [data-menu-section-label]{color:var(--sx-sub)}
+    & :is([role=menuitem],[role=menuitemradio],[role=menuitemcheckbox]):not(
+        [data-disabled],[aria-disabled=true],:disabled,[data-destructive],[data-variant=destructive],[data-variant=danger],
+        [data-variant=warning],[data-color=danger],[data-color=warning],[data-color=caution],[data-color=success],
+        [class*="danger" i],[class*="warning" i],[class*="destructive" i],
+        :where(html:not(.dark,[data-theme=dark]) [data-theme=dark]),[data-model-picker-view] *){
+      --menu-item-background-color:var(--sx-hover);
+      &:is([aria-checked=true],[data-state=checked]){background-color:var(--sx-picked);background-image:var(--sx-sheen)}
+      &:is([data-highlighted]:not([data-highlighted=false]),:hover,:focus-visible,[data-state=open]){background-color:var(--sx-hover)}
+      &:focus-visible{outline:2px solid var(--sx-mark);outline-offset:-2px}
+      & kbd{color:var(--sx-sub);border-color:var(--sx-line)}
+    }
+  }
+  /* A select has its own scrolling list inside a popover. The floating
+     wrapper and the option's native press feedback remain untouched. */
+  & [data-side][data-state=open][class*="MenuList-"]:has(> [class*="MenuInner-"]):not(
+      [data-radix-menu-content],[data-disabled],[aria-disabled=true],[data-destructive],
+      :where(html:not(.dark,[data-theme=dark]) [data-theme=dark]),
+      :is([role=alertdialog],[role=alert],[data-dot-high-contrast],[data-destructive],[inert]) *){
+    background-color:var(--sx-paper)!important;background-image:var(--sx-wash);
+    & [role=listbox]{scrollbar-width:thin;scrollbar-color:var(--sx-scroll) transparent}
+    & [role=option][data-option-id]:not([data-disabled],[aria-disabled=true],[data-destructive],[data-variant=destructive],
+       [data-color=danger],[data-color=warning],[data-color=caution],[class*="danger" i],[class*="warning" i],[aria-busy=true] *){
+      --menu-item-background-color:var(--sx-hover);
+      &[aria-selected=true] [data-select-option-indicator]{color:var(--sx-mark)}
+      &[data-highlight]:not([data-highlight=false]){--menu-item-background-color:var(--sx-picked)}
+      &:focus-visible{outline:2px solid var(--sx-mark);outline-offset:-2px}
+    }
+  }
+  & .unified-search-surface:is([cmdk-root],[data-cmdk-root],[data-desktop-search]):not(
+      :where(html:not(.dark,[data-theme=dark]) [data-theme=dark]),[data-dot-high-contrast] *,[role=alertdialog] *){
+    background-color:var(--sx-paper)!important;background-image:var(--sx-wash);
+    & :is([cmdk-input],[data-command-menu-opening-input]):not([aria-invalid=true],[aria-disabled=true],:disabled){caret-color:var(--sx-mark)}
+    & :is([cmdk-group-heading],[data-cmdk-group-heading]){color:var(--sx-sub)}
+    & :is([cmdk-list],[data-cmdk-list]){scrollbar-color:var(--sx-scroll) transparent;scrollbar-width:thin}
+    & :is([cmdk-item],[data-cmdk-item])[data-selected=true]:not(
+         [aria-disabled=true],[data-disabled=true],[data-destructive],[data-variant=destructive],[data-color=danger],
+         [data-color=warning],[data-color=caution],[class*="danger" i],[data-command-menu-loading=true] *){
+      background-color:var(--sx-picked);background-image:var(--sx-sheen);
+    }
+  }
+  /* Light up the button whose popup is open. Leave send and stop controls alone. */
+  & :is([data-app-shell-main-titlebar],[data-sidebar-navigation-root],[data-app-shell-leading-sidebar],[data-composer-appearance])
+   button[aria-haspopup=menu][aria-expanded=true]:not([type=submit],:disabled,[aria-disabled=true],[data-disabled],[data-destructive],
+     [data-variant=destructive],[data-color=danger],[data-color=warning],[data-color=caution],[class*="danger" i],
+     [data-composer-action],:where(html:not(.dark,[data-theme=dark]) [data-theme=dark]),[data-dot-high-contrast] *){
+    background-color:var(--sx-hover);
+  }
+  /* Destinations and conversations share one rail. Do not tint a whole row of actions. */
+  & :is([data-app-shell-leading-sidebar],[data-app-shell-page-sidebar],[data-sidebar-navigation-root],
+         [data-settings-nav-scroll-container],[data-dot-entity-sidebar]):not(:where(html:not(.dark,[data-theme=dark]) [data-theme=dark]),[data-dot-high-contrast]){
+    & :is([data-sidebar-destination],[data-sidebar-cycle-item],[data-settings-panel-slug],[data-sidebar-project-mode]):not(
+      :disabled,[data-disabled],[aria-disabled=true],:where(html:not(.dark,[data-theme=dark]) [data-theme=dark]),[data-destructive],[data-variant=destructive],[data-drop-target=true],
+      [data-color=danger],[data-color=warning],[data-color=caution],
+      :is([data-sidebar-thread-drag-overlay],[data-sidebar-drag-cover],[data-chatgpt-project-conversation-drop-target=true],[data-dot-high-contrast]) *){
+      &:hover{background-color:var(--sx-hover)!important}
+      &:is([aria-current=page],[aria-current=true],[data-active=true],[aria-selected=true],
+          [data-sidebar-active-conversation=true] [data-sidebar-cycle-item]){
+        background-color:var(--sx-picked)!important;background-image:var(--sx-sheen)!important;
+        box-shadow:var(--sx-edge)!important;color:var(--sx-ink)!important;
+      }
+      &:focus-visible{outline:2px solid var(--sx-mark)!important;outline-offset:-2px}
+    }
+    & [data-sidebar-sticky-heading]{color:var(--sx-sub)}
+  }
+  & [data-app-shell-main-titlebar=true] [data-thread-title]{color:var(--sx-ink)}
+  & :is([data-search-tabs],[data-app-shell-tab-row],[data-profile-scroll]) [role=tab]:not(
+    [aria-disabled=true],[data-disabled],:disabled,[data-profile-artifact-kind] *) {
+    &:hover{background-color:var(--sx-hover)}
+    &[aria-selected=true]{color:var(--sx-mark)!important;box-shadow:inset 0 -2px var(--sx-mark)}
+  }
+  /* Some cards have an invisible button above the text. Leave that hit
+     area transparent, including while highlighted by the keyboard. */
+  & [data-home-suggestion-id]:not(:disabled,[aria-disabled=true],[data-disabled],[aria-pressed=true],[inert] *,
+      .absolute.inset-0,:has(> .sr-only:only-child)){
+    background-color:var(--sx-card);color:var(--sx-ink);box-shadow:var(--sx-seam);
+    &:is(:hover,[data-highlighted=true]){background-color:var(--sx-picked)!important;background-image:var(--sx-sheen)}
+  }
+  & :is([data-search-result-key],[data-search-result-active]):not([aria-disabled=true],:disabled,[data-disabled]){
+    &:hover{background-color:var(--sx-hover)}
+    &:is([aria-selected=true],[data-selected=true],[data-search-result-active=true]){
+      background-color:var(--sx-picked)!important;background-image:var(--sx-sheen);box-shadow:var(--sx-edge);
+    }
+  }
+  /* Actual settings wrappers can be display:contents. Keep actions and warnings native. */
+  & [data-settings-panel]:not([data-settings-panel=false],:where(html:not(.dark,[data-theme=dark]) [data-theme=dark])) {
+    & :is(h1,h2,h3):not([role=alert] *,[role=alertdialog] *,button *,[data-destructive] *){color:var(--sx-ink)}
+    & :is(hr,[role=separator]){border-color:var(--sx-line)}
+    & :is([data-settings-standard-rows],[data-settings-search-entry]){--color-border-subtle:var(--sx-line)}
+    & :is(input[type=search],input[type=text],select,textarea):not(
+      :disabled,[readonly],[aria-invalid=true],[aria-disabled=true],[role=alert] *,[role=alertdialog] *,[role=menu] *,
+      [data-destructive] *,:is([data-settings-panel=security],[data-settings-panel=billing],[data-settings-panel=account],
+        [data-settings-section=security],[data-settings-section=billing],[data-settings-section=account]) *){
+      caret-color:var(--sx-mark);border-color:var(--sx-line);
+      &:focus-visible{outline:2px solid var(--sx-mark);outline-offset:1px}
+    }
+    & :is(input[type=checkbox],input[type=radio],input[type=range]):not(:disabled,[aria-invalid=true],[aria-disabled=true],
+      :is([role=alertdialog],[role=alert],[data-settings-panel=security],[data-settings-panel=billing],[data-settings-panel=account],
+          [data-settings-section=security],[data-settings-section=billing],[data-settings-section=account],[data-destructive]) *){
+      accent-color:var(--sx-mark)
+    }
+    /* Keyboard navigation and "jump to setting" should leave a visible
+       landmark. Reuse the native focus order and row dimensions. */
+    &:not([data-settings-panel=security],[data-settings-panel=billing],[data-settings-panel=account])
+     :is(div,section,button)[data-settings-search-entry]:not(:disabled,[aria-disabled=true],[data-destructive],[data-variant=destructive],
+        [aria-invalid=true],:is([role=alert],[role=alertdialog],[role=menu],[data-destructive],[inert],
+        [data-settings-section=security],[data-settings-section=billing],[data-settings-section=account]) *,
+        [data-color=danger],[data-color=warning],[data-color=caution],
+        :has([role=alert],[aria-invalid=true],[data-color=danger],[data-color=warning],[data-color=caution],[data-destructive],[data-variant=destructive],[class*="danger" i])){
+      &:is(:focus-visible,:has(> :focus-visible)){background-color:var(--sx-hover);background-image:var(--sx-sheen);box-shadow:var(--sx-edge)}
+    }
+  }
+  & [data-settings-standard-rows] > :is(section,.rounded-xl,.rounded-2xl):not(
+    [role=alert],[role=alertdialog],[data-destructive],[data-variant=destructive],[aria-invalid=true],[class*="danger" i],
+    :is([role=alert],[role=alertdialog],[data-settings-panel=security],[data-settings-panel=billing],[data-settings-panel=account],
+        [data-settings-section=security],[data-settings-section=billing],[data-settings-section=account],[data-dot-high-contrast]) *,
+    [data-color=danger],[data-color=warning],[data-color=caution],
+    :has([role=alert],[aria-invalid=true],[data-color=danger],[data-color=warning],[data-color=caution],[data-destructive],[data-variant=destructive],[class*="danger" i])){
+    background-color:var(--sx-card)!important;border-color:var(--sx-line);box-shadow:var(--sx-seam);
+  }
+  & [data-library-date-heading] > [role=gridcell]{color:var(--sx-sub);border-color:var(--sx-line)}
+  & [data-library-card]:not([data-selected=true],[aria-selected=true],[data-library-card-artwork],:where(html:not(.dark,[data-theme=dark]) [data-theme=dark]),
+      [aria-selected=true] *,[data-selected=true] *,[aria-disabled=true],[aria-busy=true],[inert] *,[data-drop-target=true],[data-drop-target=true] *){
+    box-shadow:var(--sx-seam);border-color:var(--sx-line);
+    &:is(:hover,:focus-within){border-color:var(--sx-scroll);box-shadow:inset 0 0 0 1px var(--sx-scroll)}
+    &:is(:hover,:focus-within) [data-library-item-title]:not([data-library-card-artwork] *){color:var(--sx-mark)}
+    & [data-library-item-title]:not([data-library-card-artwork] *){color:var(--sx-ink)}
+  }
+  & :is([data-automation-list] > li[data-automation-card],li[data-automation-card] > button:enabled,[data-project-row]):not(
+     [aria-selected=true],[aria-disabled=true],[data-drop-target=true],[data-selected=true]):hover{
+    background-color:var(--sx-hover)
+  }
+  & .messaging-root:not(.messaging-attachments,[data-floating],[data-theme=dark],[data-dot-high-contrast]){
+    & :is([data-dot-file-card],[data-dot-link-card],[data-dot-answer-card]):not([aria-disabled=true],[data-selected=true]){
+      border-color:var(--sx-line);box-shadow:var(--sx-seam)
+    }
+  }
+  & [data-composer-attachment-pill]:enabled:not([aria-disabled=true],[aria-invalid=true],[aria-pressed=true],[data-destructive],[data-disabled]){
+    border-color:var(--sx-line);box-shadow:var(--sx-seam);
+    &:is(:hover,:focus-visible){border-color:var(--sx-scroll);background-color:var(--sx-picked)}
+  }
+  & [data-turn-disclosure-button]:not([aria-disabled=true],[data-disabled],:disabled){
+    &[aria-expanded=true]{color:var(--sx-mark)}
+    &:hover{background-color:var(--sx-hover)}
+  }
+  & :is([data-turn-disclosure-button],[data-composer-attachment-pill],[data-home-suggestion-id],
+        [data-profile-artifact-kind],[data-library-selection-id],[data-search-result-key],
+        [data-search-tabs] [role=tab],[data-app-shell-tab-row] [role=tab]):focus-visible{
+    outline:2px solid var(--sx-mark);outline-offset:-2px
+  }
+ }
+}
