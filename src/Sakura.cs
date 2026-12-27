@@ -452,7 +452,45 @@ public class Studio:Form {
  [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr h,int cmd);
  [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
  static void BringClient(IntPtr h){if(IsIconic(h))ShowWindowAsync(h,9);SetForegroundWindow(h);}
+ static ProcessStartInfo ThemeHelper(){
+  string folder=AppDomain.CurrentDomain.BaseDirectory;
+  string node=null,flags="";
+#if PORTABLE
+  // Resolve only the runtime next to this launcher. Never modify the user's PATH.
+  folder=Path.Combine(folder,"app");
+  node=Path.Combine(folder,"runtime","node.exe");
+  if(!File.Exists(node)||!File.Exists(Path.Combine(folder,"Launch.cjs")))return null;
+  flags=" --portable";
+#else
+  foreach(string path in (Environment.GetEnvironmentVariable("PATH")??"").Split(';')){
+   if(!Regex.IsMatch(path,@"^[A-Za-z]:\\"))continue;
+   string candidate=Path.Combine(path,"node.exe");
+   if(File.Exists(candidate)){node=candidate;break;}
+  }
+  if(node==null)return null;
+#endif
+  var info=new ProcessStartInfo(node,"\""+Path.Combine(folder,"Launch.cjs")+"\""+flags){
+   WorkingDirectory=folder,UseShellExecute=false,CreateNoWindow=true
+  };
+  info.EnvironmentVariables.Remove("NODE_OPTIONS");info.EnvironmentVariables.Remove("NODE_PATH");
+  return info;
+ }
  [STAThread]public static int Main(string[] args){
+#if PORTABLE
+  if(args.Length==0)args=new[]{"--start"};
+  if(args.Length==1&&args[0]=="--check-package"){
+   // This path deliberately bypasses all live client and tray checks.
+   try{
+    var info=ThemeHelper();
+    if(info==null)return 2;
+    info.Arguments+=" --check-package";
+    using(var check=Process.Start(info)){
+     if(!check.WaitForExit(15000))return 3;
+     return check.ExitCode;
+    }
+   }catch{return 4;}
+  }
+#endif
   if(args.Contains("--probe-layer")||args.Contains("--test-layer")){try{PaperPanel.Test();PaperLayer.Test(args.Contains("--probe-layer"));return 0;}catch(Exception ex){Console.Error.WriteLine(ex);return 1;}}
   if(args.Contains("--test")||args.Contains("--audit")){
    try{if(args.Contains("--audit"))Console.OutputEncoding=utf;Test();FormTest(args.Contains("--audit"));return 0;}catch(Exception error){Console.Error.WriteLine(error.Message);return 1;}
@@ -473,24 +511,22 @@ public class Studio:Form {
      return 0;
     }
     if(Process.GetProcessesByName("ChatGPT").Length==0){
-     string folder=AppDomain.CurrentDomain.BaseDirectory;
-     foreach(string path in (Environment.GetEnvironmentVariable("PATH")??"").Split(';')){
-      if(!Regex.IsMatch(path,@"^[A-Za-z]:\\"))continue;
-      string node=Path.Combine(path,"node.exe");
-      if(!File.Exists(node))continue;
-      var info=new ProcessStartInfo(node,"\""+Path.Combine(folder,"Launch.cjs")+"\""){
-       WorkingDirectory=folder,UseShellExecute=false,CreateNoWindow=true
-      };
-      info.EnvironmentVariables.Remove("NODE_OPTIONS");info.EnvironmentVariables.Remove("NODE_PATH");
+     var info=ThemeHelper();
+     if(info!=null){
       using(var helper=Process.Start(info)){
        // Suppress repeat presses until the tray owns its session or launch exits.
        for(int i=0;i<100 && !helper.WaitForExit(100);i++){
         if(System.Threading.Mutex.TryOpenExisting(@"Local\SakuraStudio4Css",out active)){active.Dispose();break;}
        }
+       if(helper.HasExited&&helper.ExitCode!=0)MessageBox.Show("主题启动失败，请检查程序文件是否完整。","花间画室 5.3");
       }
       return 0;
      }
+#if PORTABLE
+     MessageBox.Show("找不到随包程序。请先完整解压 ZIP，并将 SakuraStudio.exe 与 app 文件夹放在一起。","花间画室 5.3");
+#else
      MessageBox.Show("没有找到本地 Node.js，无法启动内绘。");
+#endif
     }
     else MessageBox.Show("客户端已经在运行。完全退出后再启动花间画室即可加载内绘。");return 0;
    }

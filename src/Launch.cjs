@@ -4,7 +4,8 @@
 const {spawn,execFileSync}=require('node:child_process')
 const path=require('node:path'),fs=require('node:fs'),crypto=require('node:crypto'),os=require('node:os')
 const {connect,delay}=require('./Session.cjs')
-const studio=path.join(__dirname,'Sakura53.exe')
+const portable=process.argv[2]==='--portable'
+const studio=portable?path.join(__dirname,'..','SakuraStudio.exe'):path.join(__dirname,'Sakura53.exe')
 const options={cwd:__dirname,windowsHide:true,stdio:'ignore'}
 const journal=path.join(os.tmpdir(),'Sakura53-launch.log')
 function note(text){try{fs.appendFileSync(journal,new Date().toISOString()+' '+text+'\n')}catch{}}
@@ -140,5 +141,22 @@ function startDesktop(exe,extra=[],env=process.env){
   throw e
  })
 }
-if(require.main===module)run().catch(()=>{standalone()})
+function checkPackage(){
+ const assert=require('node:assert/strict')
+ assert.ok(portable && process.platform==='win32' && process.arch==='x64')
+ assert.equal(fs.realpathSync(process.execPath),fs.realpathSync(path.join(__dirname,'runtime','node.exe')))
+ for(const file of [studio,path.join(__dirname,'ShellIcon.exe'),path.join(__dirname,'runtime','LICENSE')]){
+  assert.ok(fs.statSync(file).size>0)
+ }
+ assert.equal(typeof require('./Check.cjs'),'function')
+ const {design}=require('./Design.cjs')
+ assert.ok(design().data.includes('linear-gradient('))
+ assert.ok(design({night:true}).style.includes('data-model-picker-power-slider'))
+ assert.ok(!design({lite:true}).style.includes('@keyframes'))
+ assert.deepEqual(design({pause:true}),{data:'',style:''})
+}
+if(require.main===module){
+ if(process.argv.includes('--check-package'))checkPackage()
+ else run().catch(()=>{standalone()})
+}
 module.exports={startDesktop}

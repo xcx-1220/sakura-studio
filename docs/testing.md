@@ -24,6 +24,28 @@ Test.cmd
 
 若只想查看离线页面，不编译桌面程序，可运行 `node preview/Preview.cjs`。测试使用合成页面和模拟窗口，不能代替登录后客户端的功能实测。
 
+## 构建 Windows x64 便携版
+
+在干净的源码目录下使用 64 位 Windows、.NET Framework 4.x 编译器和 PowerShell。先从 [Node.js 官方发行目录](https://nodejs.org/dist/v22.24.0/) 获取 `node-v22.24.0-win-x64.zip`，保留原始压缩包。下面假设文件位于当前用户的下载目录。
+
+```powershell
+.\packaging\Package.ps1 -NodeArchive "$HOME\Downloads\node-v22.24.0-win-x64.zip"
+```
+
+打包脚本会核对官方 ZIP 和 `node.exe` 的 SHA-256 校验值以及 OpenJS 数字签名。它只提取运行程序和完整授权声明，不修改系统环境变量。打包使用 `PORTABLE` 编译选项，便携版默认进入增强模式。无参数的源码版仍打开原生配色面板。
+
+`dist/` 中生成可分发的 ZIP、`SHA256SUMS.txt` 和本次构建的暂存目录。再次构建时可使用 `-Destination .\dist\another-build` 指定新的输出位置。只需分发 ZIP 和校验文件。
+
+要复核下载包，请对比以下第一条命令的输出和校验文件，确认一致后完整解压，再进入 `Sakura-Studio` 目录运行后两条命令。
+
+```powershell
+Get-FileHash -LiteralPath .\Sakura-Studio-5.3-Petal-1.1-win-x64.zip -Algorithm SHA256
+$check = Start-Process -FilePath .\SakuraStudio.exe -ArgumentList '--check-package' -WindowStyle Hidden -PassThru -Wait
+$check.ExitCode
+```
+
+返回 `0` 代表便携程序可以在不启动客户端的情况下找到随包的运行程序、生成主题样式并检查主要文件。完整的客户端兼容性仍需根据安装版本另行验证。
+
 ## 长对话计时
 
 ```bat
