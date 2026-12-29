@@ -10,7 +10,7 @@ for (const name of runtime) {
   const built = fs.readFileSync(path.join(build, name))
   assert.ok(built.equals(fs.readFileSync(path.join(src, name))), name + ' missing or stale')
 }
-for (const name of ['Sakura53.exe', 'ShellIcon.exe']) {
+for (const name of ['Sakura53.exe', 'ShellIcon.exe', 'SakuraCare.exe']) {
   assert.ok(fs.statSync(path.join(build, name)).size > 0, name)
 }
 

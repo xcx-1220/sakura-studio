@@ -13,9 +13,11 @@ if not exist "build\" exit /b 1
 if errorlevel 1 exit /b 1
 "%compiler%" /nologo /target:winexe /optimize+ /codepage:65001 /out:build\ShellIcon.exe src\ShellIcon.cs
 if errorlevel 1 exit /b 1
-for %%F in (Check.cjs Content.cjs Design.cjs Launch.cjs Session.cjs Bloom.css Desktop.css Pages.css spring.css Transitions.css) do (
+for %%F in (Check.cjs Health.cjs Content.cjs Design.cjs Launch.cjs Session.cjs Bloom.css Desktop.css Pages.css spring.css Transitions.css) do (
   copy /b /y "src\%%F" "build\%%F" >nul || exit /b 1
 )
+call packaging\BuildCare.cmd "src" "build"
+if errorlevel 1 exit /b 1
 "build\Sakura53.exe" --test
 if errorlevel 1 (
   echo Self-test failed. No client settings changed.

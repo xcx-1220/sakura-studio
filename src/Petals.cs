@@ -364,7 +364,14 @@ sealed class InternalPanel:Form {
    fxMenu.Enabled=!prefs.lite;
    for(int i=0;i<4;i++)((ToolStripMenuItem)fxMenu.DropDownItems[i]).Checked=i==prefs.effects;
   };
-  menu.Items.Add("切换轻量模式",null,delegate{lite.Checked=!lite.Checked;});menu.Items.Add("恢复原生显示并退出",null,delegate{Close();});
+  menu.Items.Add("切换轻量模式",null,delegate{lite.Checked=!lite.Checked;});
+  menu.Items.Add(new ToolStripSeparator());
+  menu.Items.Add("检查并重载样式",null,delegate{
+   open();status.Text="正在检查当前窗口的样式…";
+   try{Console.WriteLine(":refresh");Console.Out.Flush();}catch{status.Text="未连接，请打开维护中心。";}
+  });
+  menu.Items.Add("维护中心",null,delegate{Studio.Maintenance();});
+  menu.Items.Add("恢复原生显示并退出",null,delegate{Close();});
   tray.ContextMenuStrip=menu;tray.DoubleClick+=delegate{open();};
   Resize+=delegate{if(WindowState==FormWindowState.Minimized)Hide();};
   FormClosing+=delegate{if(debounce.Enabled)Apply();};
@@ -386,7 +393,9 @@ sealed class InternalPanel:Form {
      if(msg.StartsWith("full ")||msg.StartsWith("basic ")){
       version.Text=msg.StartsWith("full ")?"客户端 "+msg.Substring(5)+"   ·   标记匹配":"基础背景模式  "+msg.Substring(6);
       tray.Text="星樱流光 5.3 · "+version.Text;
-     }else status.Text=msg=="applied"?(pause.Checked?"已暂停，随时可恢复。":"客户端已确认样式。"):msg=="invalid"?"图片无效，请切换回春樱渐变。":"样式异常，已请求撤销。";
+     }else if(msg=="reloaded")status.Text=pause.Checked?"检查完成。美化仍处于暂停状态。":"已检查窗口并补回缺失的样式。";
+     else if(msg=="disconnected")status.Text="暂时没有可用主窗口，请在主窗口重新检查。";
+     else status.Text=msg=="applied"?(pause.Checked?"已暂停，随时可恢复。":"客户端已确认样式。"):msg=="invalid"?"图片无效，请切换回春樱渐变。":"样式异常，已请求撤销。";
     });
    }
    BeginInvoke((Action)Close);

@@ -24,6 +24,16 @@ Test.cmd
 
 若只想查看离线页面，不编译桌面程序，可运行 `node preview/Preview.cjs`。测试使用合成页面和模拟窗口，不能代替登录后客户端的功能实测。
 
+## 维护中心与故障复测
+
+`SakuraCare.exe --verify-files` 只校验 13 个运行文件，对比的是构建时编入程序的已知副本。`SakuraCare.exe --check` 额外检查运行环境、当前商店版、六组结构标记、可选的滑杆标记与启动日志中的分类结果，输出精简 JSON。运行 WinForms 程序时，使用 PowerShell 的 `Start-Process -Wait -PassThru -RedirectStandardOutput` 获取退出码及输出。退出码 0 表示当前文件与静态兼容性检查通过，1 表示兼容性需要确认，2 表示文件或运行环境异常。历史连接失败单独报告。
+
+- `StartupTest.cjs` 模拟前四次查询成功但没有窗口、第五次延迟、过期回复、通道结束、接口不支持和超时上限。
+- `MarkerTest.cjs` 使用合成资源测试标记别名、缺失项、分块边界和损坏的文件。快速检查仍只查核心组。
+- `RecoveryTest.cs` 在单独的临时目录检查备份、还原、修复时的并发修改、越界路径和中途失败回退。
+- `UpdateTest.cs` 以合成元数据和无执行能力的占位内容检查下载来源、缺失或错误的摘要、版本号、压缩包路径及并排解压。离线测试不访问 GitHub。
+- 当前的正常启动与延迟测试都只使用未登录的独立客户端。测试时把窗口列表的第五次回复延后 2250 毫秒，旧版在约 2.4 秒时提前失败。新版重新查询窗口并完成两张样式表的回读、轻量切换、暂停、恢复和撤销。此测试验证了等待逻辑，没有测量模型延迟。
+
 ## 构建 Windows x64 便携版
 
 在干净的源码目录下使用 64 位 Windows、.NET Framework 4.x 编译器和 PowerShell。先从 [Node.js 官方发行目录](https://nodejs.org/dist/v22.24.0/) 获取 `node-v22.24.0-win-x64.zip`，保留原始压缩包。下面假设文件位于当前用户的下载目录。
@@ -39,7 +49,7 @@ Test.cmd
 要复核下载包，请对比以下第一条命令的输出和校验文件，确认一致后完整解压，再进入 `Sakura-Studio` 目录运行后两条命令。
 
 ```powershell
-Get-FileHash -LiteralPath .\Sakura-Studio-5.3-Petal-1.1-win-x64.zip -Algorithm SHA256
+Get-FileHash -LiteralPath .\Sakura-Studio-5.3-Petal-1.2-win-x64.zip -Algorithm SHA256
 $check = Start-Process -FilePath .\SakuraStudio.exe -ArgumentList '--check-package' -WindowStyle Hidden -PassThru -Wait
 $check.ExitCode
 ```

@@ -14,7 +14,7 @@ $archive = (Resolve-Path -LiteralPath $NodeArchive).Path
 $runtime = 'node-v22.24.0-win-x64'
 $archiveHash = '4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366'
 $nodeHash = 'f691be7921d1e32d13307f3ed4ef16958d2ea36b69586c5a51043cbd220ca825'
-$zipName = 'Sakura-Studio-5.3-Petal-1.1-win-x64.zip'
+$zipName = 'Sakura-Studio-5.3-Petal-1.2-win-x64.zip'
 if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $archiveHash) { throw 'Unexpected Node.js distribution' }
 
 $dest = (New-Item -ItemType Directory -Force -Path $Destination).FullName
@@ -55,9 +55,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Studio compilation failed' }
     & $csc /nologo /target:winexe /optimize+ /platform:x64 /codepage:65001 "/out:$app\ShellIcon.exe" src\ShellIcon.cs
     if ($LASTEXITCODE -ne 0) { throw 'Taskbar helper compilation failed' }
-    foreach ($name in 'Launch.cjs','Session.cjs','Check.cjs','Design.cjs','Content.cjs','Bloom.css','Desktop.css','Pages.css','spring.css','Transitions.css') {
+    foreach ($name in 'Launch.cjs','Session.cjs','Health.cjs','Check.cjs','Design.cjs','Content.cjs','Bloom.css','Desktop.css','Pages.css','spring.css','Transitions.css') {
         Copy-Item -LiteralPath (Join-Path 'src' $name) -Destination $app
     }
+    & .\packaging\BuildCare.cmd (Join-Path $source 'src') $root 'portable'
+    if ($LASTEXITCODE -ne 0) { throw 'Maintenance compilation or integrity check failed' }
     Copy-Item -LiteralPath 'packaging\原生配色.cmd' -Destination $root
     $guide = [IO.File]::ReadAllText((Join-Path $PSScriptRoot '使用说明.txt'))
     [IO.File]::WriteAllText((Join-Path $root '使用说明.txt'),($guide -replace '\r?\n',"`r`n"),[Text.UTF8Encoding]::new($true))

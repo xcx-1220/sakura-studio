@@ -2,13 +2,19 @@
 // Inherit an anonymous transport from a new desktop process. No socket listener.
 'use strict'
 const {spawn,execFileSync}=require('node:child_process')
-const path=require('node:path'),fs=require('node:fs'),crypto=require('node:crypto'),os=require('node:os')
+const path=require('node:path'),fs=require('node:fs'),os=require('node:os')
 const {connect,delay}=require('./Session.cjs')
 const portable=process.argv[2]==='--portable'
 const studio=portable?path.join(__dirname,'..','SakuraStudio.exe'):path.join(__dirname,'Sakura53.exe')
 const options={cwd:__dirname,windowsHide:true,stdio:'ignore'}
 const journal=path.join(os.tmpdir(),'Sakura53-launch.log')
 function note(text){try{fs.appendFileSync(journal,new Date().toISOString()+' '+text+'\n')}catch{}}
+function diagnostic(e){
+ if(e&&/^(Target|DOM|CSS|Page)\.[A-Za-z]+$/.test(e.method)&&/^(timeout|unsupported|closed|rejected|no-main)$/.test(e.code))
+  return e.method+' '+e.code
+ if(/integrity|controls|digest|size|type/.test(String(e?.message)))return 'design integrity'
+ return e?.message==='mismatch'?'CSS.mismatch':'startup'
+}
 function standalone(){
  const p=spawn(studio,['--notice'],{...options,windowsHide:false,detached:true});p.unref()
 }
@@ -40,7 +46,7 @@ async function run(){
  const child=await startDesktop(exe)
  note('child '+child.pid)
  child.once('error',()=>{standalone();process.exit(1)})
- const conn=connect(child,css)
+ const conn=connect(child,css,{onEvent:(kind,count)=>note(kind+(count?' '+count:''))})
  let revision=0,invalid=false,panel,watchdog,closed=false,reload,queue=Promise.resolve()
  child.once('exit',()=>{
   if(panel?.stdin.writable)panel.stdin.end('exit\n')
@@ -49,7 +55,7 @@ async function run(){
  })
  function send(value){if(panel?.stdin.writable)panel.stdin.write(value+'\n')}
 function schedule(fn){
- queue=queue.then(fn).catch(async(error)=>{note('schedule error '+String(error&&error.message||error));try{await conn.remove()}catch{}send('failed');invalid=true})
+ queue=queue.then(fn).catch(async(error)=>{note('schedule error '+diagnostic(error));try{await conn.remove()}catch{}send('failed');invalid=true})
  return queue
 }
 function refreshStyle(check,retry,changedSessions=null){
@@ -57,8 +63,9 @@ function refreshStyle(check,retry,changedSessions=null){
   if(closed||invalid)return
   try{await conn.refresh(check,changedSessions);send('applied');note('refreshed '+JSON.stringify(await conn.status()))}
   catch(error){
-   note('refresh error '+String(error&&error.message||error))
+   note('refresh error '+diagnostic(error))
    if(retry>0)setTimeout(()=>refreshStyle(check,retry-1),250)
+   else send('disconnected')
   }
  })
 }
@@ -79,10 +86,10 @@ function refreshStyle(check,retry,changedSessions=null){
    icon.unref()
   }catch{}
   await conn.open()
-  note('opened '+JSON.stringify(await conn.status()))
+  note('opened')
   try{await conn.apply()}
   catch(error){
-   note('apply retry '+String(error&&error.message||error))
+   note('apply retry '+diagnostic(error))
    await delay(250)
    await conn.refresh(true)
   }
@@ -91,6 +98,14 @@ function refreshStyle(check,retry,changedSessions=null){
   note('panel '+(panel.pid||'?'))
   require('node:readline').createInterface({input:panel.stdout}).on('line',line=>{
    if(closed||line.length>4096)return
+   if(line===':refresh'){
+    schedule(async()=>{
+     if(closed)return
+     try{await conn.refresh(true);invalid=false;note('reloaded');send('reloaded')}
+     catch(error){note('refresh error '+diagnostic(error));send('disconnected')}
+    })
+    return
+   }
    const ticket=++revision
    schedule(async()=>{
     if(closed||ticket!==revision)return
@@ -120,7 +135,7 @@ function refreshStyle(check,retry,changedSessions=null){
   // A bounded recheck covers startup navigation between attachment and watch.
   watchdog=setTimeout(()=>{if(!closed)refreshStyle(false,2)},3500)
  }catch(error){
-  note('error '+String(error&&error.message||error))
+  note('error '+diagnostic(error))
   stop()
   standalone()
  }
@@ -149,6 +164,7 @@ function checkPackage(){
   assert.ok(fs.statSync(file).size>0)
  }
  assert.equal(typeof require('./Check.cjs'),'function')
+ assert.equal(typeof require('./Health.cjs').probe,'function')
  const {design}=require('./Design.cjs')
  assert.ok(design().data.includes('linear-gradient('))
  assert.ok(design({night:true}).style.includes('data-model-picker-power-slider'))
@@ -157,6 +173,6 @@ function checkPackage(){
 }
 if(require.main===module){
  if(process.argv.includes('--check-package'))checkPackage()
- else run().catch(()=>{standalone()})
+ else run().catch(e=>{note('boot error '+diagnostic(e));standalone()})
 }
 module.exports={startDesktop}

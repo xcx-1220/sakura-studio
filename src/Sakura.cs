@@ -475,6 +475,19 @@ public class Studio:Form {
   info.EnvironmentVariables.Remove("NODE_OPTIONS");info.EnvironmentVariables.Remove("NODE_PATH");
   return info;
  }
+ public static void Maintenance(){
+  var file=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"SakuraCare.exe");
+  try{
+   if(File.Exists(file)){
+    Process.Start(new ProcessStartInfo(file){WorkingDirectory=AppDomain.CurrentDomain.BaseDirectory,UseShellExecute=false});
+    return;
+   }
+  }catch{}
+  MessageBox.Show("请从完整压缩包重新解压 SakuraCare.exe，再打开维护中心。","花间画室");
+ }
+ static void OfferCare(string reason){
+  if(MessageBox.Show(reason+"\r\n\r\n要打开维护中心检查版本和主题文件吗？","花间画室 · 启动检查",MessageBoxButtons.YesNo,MessageBoxIcon.Information)==DialogResult.Yes)Maintenance();
+ }
  [STAThread]public static int Main(string[] args){
 #if PORTABLE
   if(args.Length==0)args=new[]{"--start"};
@@ -497,7 +510,8 @@ public class Studio:Form {
   }
   try{
    Application.EnableVisualStyles();
-   if(args.Length==1&&args[0]=="--notice"){MessageBox.Show("内绘连接不可用。请完全退出客户端后从花间画室重启，或通过原图标使用原生界面。","花间画室 5.3");return 0;}
+   if(args.Length==1&&(args[0]=="--maintenance"||(args[0]=="--start"&&(Control.ModifierKeys&Keys.Shift)!=0))){Maintenance();return 0;}
+   if(args.Length==1&&args[0]=="--notice"){OfferCare("画室未能接入桌面窗口。已保留客户端，请先保存工作。");return 0;}
    if(args.Length==1&&args[0]=="--start"){
     bool first;
     using(var gate=new System.Threading.Mutex(false,@"Local\SakuraStudio51Boot",out first)){
@@ -523,12 +537,12 @@ public class Studio:Form {
       return 0;
      }
 #if PORTABLE
-     MessageBox.Show("找不到随包程序。请先完整解压 ZIP，并将 SakuraStudio.exe 与 app 文件夹放在一起。","花间画室 5.3");
+     OfferCare("找不到随包程序。请完整解压 ZIP，保留 SakuraStudio.exe 和 app 文件夹的相对位置。");
 #else
-     MessageBox.Show("没有找到本地 Node.js，无法启动内绘。");
+     OfferCare("没有找到本地 Node.js，无法启动主题。");
 #endif
     }
-    else MessageBox.Show("客户端已经在运行。完全退出后再启动花间画室即可加载内绘。");return 0;
+    else OfferCare("客户端正在运行，画室尚未连接。保存工作并完全退出后，再用画室入口启动。");return 0;
    }
    }
    int pid=0;

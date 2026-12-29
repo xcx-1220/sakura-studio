@@ -12,10 +12,22 @@ function localPage(url){
  }catch{return false}
 }
 function pageTarget(t){return ['page','webview','other'].includes(t.type)&&localPage(t.url)}
-function connect(child,css){
+function connect(child,css,options={}){
+ const {startupTimeout=24000,listTimeout=1500,onEvent=()=>{}}=options
  let b=[],id=0,pending=new Map(),pages=new Map(),sessions=new Set(),listener
  const input=child.stdio[3],output=child.stdio[4]
- input.on('error',()=>{});output.on('error',()=>{})
+ let ended=false,deadline=Infinity
+ function fault(method,code){
+  return Object.assign(Error(method+' '+code),{code,method})
+ }
+ function disconnected(){
+  if(ended)return
+  ended=true
+  for(const done of pending.values())done(null)
+  if(listener)onEvent('disconnected')
+ }
+ input.on('error',disconnected);output.on('error',disconnected)
+ output.once('end',disconnected);output.once('close',disconnected)
  output.setEncoding('utf8').on('data',s=>{
 
   let i
@@ -41,11 +53,19 @@ function connect(child,css){
  })
  function call(method,params={},sid,timeout=9000){
   return new Promise((resolve,reject)=>{
+   if(ended||input.destroyed||input.writableEnded){reject(fault(method,'closed'));return}
+   const remaining=deadline-performance.now()
+   if(remaining<=0){reject(fault(method,'timeout'));return}
    let n=++id
-   const timer=setTimeout(()=>{pending.delete(n);reject(Error(method))},timeout)
-   pending.set(n,m=>{clearTimeout(timer);pending.delete(n);if(m.error)reject(Error(method));else resolve(m.result)})
-   if(input.destroyed){clearTimeout(timer);pending.delete(n);reject(Error('closed'));return}
-   input.write(JSON.stringify({id:n,method,params,sessionId:sid||undefined})+'\0')
+   const timer=setTimeout(()=>{pending.delete(n);reject(fault(method,'timeout'))},Math.min(timeout,remaining))
+   pending.set(n,m=>{
+    clearTimeout(timer);pending.delete(n)
+    if(!m)reject(fault(method,'closed'))
+    else if(m.error)reject(fault(method,[-32601,-32602].includes(m.error.code)?'unsupported':'rejected'))
+    else resolve(m.result)
+   })
+   try{input.write(JSON.stringify({id:n,method,params,sessionId:sid||undefined})+'\0')}
+   catch{disconnected()}
   })
  }
  async function fresh(p){
@@ -87,20 +107,40 @@ function connect(child,css){
   if(failure&&!pages.size)throw failure
  }
  async function open(){
-  try{await call('Target.setDiscoverTargets',{discover:true},undefined,1500)}catch{}
-  let lastError
-  const until=Date.now()+24000
-  for(let i=0;Date.now()<until;i++){
-   let targets
-   try{targets=(await call('Target.getTargets',{},undefined,1500)).targetInfos}
-   catch(e){if(i<3){await delay(80);continue}throw e}
-   for(const t of targets.filter(pageTarget)){
-    try{await attach(t)}catch(error){lastError=error}
+  const started=performance.now()
+  deadline=started+startupTimeout
+  let lastError,failures=0,retries=0
+  try{
+   try{await call('Target.setDiscoverTargets',{discover:true},undefined,listTimeout)}
+   catch(e){if(e.code==='closed')throw e}
+   while(performance.now()<deadline){
+    // Empty responses mean the window is still starting. They must not
+    // consume the retry budget for a later, genuinely slow response.
+    try{
+     const list=await call('Target.getTargets',{},undefined,Math.min(4000,listTimeout*(1+failures)))
+     if(!Array.isArray(list?.targetInfos))throw fault('Target.getTargets','unsupported')
+     failures=0
+     for(const t of list.targetInfos.filter(pageTarget)){
+      if(pages.has(t.targetId))continue
+      try{await attach(t)}catch(error){
+       if(error.code==='closed'||error.code==='unsupported')throw error
+       lastError=error
+      }
+     }
+     if(pages.size){
+      if(retries)onEvent('recovered',retries)
+      return
+     }
+    }catch(e){
+     if(e.code==='closed'||e.code==='unsupported')throw e
+     failures++;retries++;lastError=e
+     onEvent(e.code==='timeout'?'window-timeout':'window-retry',retries)
+    }
+    const pause=failures?Math.min(900,100*failures):performance.now()-started<3200?80:220
+    await delay(Math.min(pause,Math.max(0,deadline-performance.now())))
    }
-   if(pages.size)return
-   await delay(80)
-  }
-  throw lastError||Error('no local main page')
+   throw lastError||fault('Target.getTargets','no-main')
+  }finally{deadline=Infinity}
  }
  async function set(p,styleSheetId,text){
   if(text&&p.excluded)return
